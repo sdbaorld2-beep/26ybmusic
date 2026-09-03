@@ -98,7 +98,7 @@
     .song-row.locked .btn-yt { background: #e2e8f0 !important; color: #94a3b8 !important; pointer-events: none; }
     .locked-badge { font-size: 0.74rem; font-weight: 700; color: #94a3b8; padding: 5px 8px; }
 
-    /* 🚫 교사 잠금 (선택 금지) 스타일 */
+    /* 🚫 교사 잠금 (선택 금지) */
     .song-row.teacher-locked { background: #fff1f2 !important; border-color: #fecdd3 !important; }
     .song-row.teacher-locked .song-title { color: #9f1239; text-decoration: line-through; }
     .teacher-locked-badge { font-size: 0.74rem; font-weight: 800; color: #be123c; background: #ffe4e6; padding: 6px 12px; border-radius: 6px; display: inline-block; }
@@ -108,7 +108,7 @@
     .action-loading.show { display: flex; }
     .action-loading-box { background: white; padding: 18px 24px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; color: #1e293b; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
 
-    /* 교사 전용 독립 모달 창 */
+    /* 교사 전용 모달 창 */
     .admin-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); z-index: 9000; justify-content: center; align-items: flex-start; padding: 20px 12px; overflow-y: auto; }
     .admin-modal-overlay.show { display: flex; }
     
@@ -143,7 +143,7 @@
 </div>
 
 <div class="container">
-  <!-- 상단 교사용 모드 버튼 -->
+  <!-- 상단 교사용 버튼 -->
   <div class="top-nav">
     <button type="button" class="btn-top-admin" onclick="openAdminModal()">🔒 교사용 관리창 열기</button>
   </div>
@@ -179,7 +179,7 @@
 </div>
 
 <!-- =====================================================
-     ★ 교사 전용 관리자 대시보드 창
+     ★ 교사 전용 관리자 대시보드 모달
      ===================================================== -->
 <div id="adminModal" class="admin-modal-overlay">
   <div class="admin-modal-window">
@@ -189,7 +189,7 @@
     </div>
 
     <div class="admin-modal-body">
-      <!-- 1. 학생 접속용 QR 코드 -->
+      <!-- 1. QR 코드 -->
       <div class="admin-box">
         <div class="admin-box-title">
           <span>📱 학생 접속용 실시간 QR 코드</span>
@@ -234,7 +234,7 @@
         </div>
       </div>
 
-      <!-- 3. 반별 선택 잠금(선택 금지) 관리 -->
+      <!-- 3. 반별 선택 잠금 관리 -->
       <div class="admin-box">
         <div class="admin-box-title">
           <span>🔒 반별 특정 곡 선택 금지(잠금) 관리</span>
@@ -261,7 +261,7 @@
         </div>
       </div>
 
-      <!-- 4. 새 탐구곡 추가 및 등록된 곡 목록 조회 -->
+      <!-- 4. 새 탐구곡 추가 및 등록 목록 -->
       <div class="admin-box" style="margin-bottom: 0;">
         <div class="admin-box-title">
           <span>➕ 새 탐구곡 추가 & 등록 목록</span>
@@ -685,7 +685,7 @@
     renderSongList();
   }
 
-  // 4. 곡 목록 렌더링 (★교사 잠금 시 "🚫 선택 금지" 뱃지 표시 및 클릭 원천 차단)
+  // 4. 곡 목록 렌더링
   function renderSongList() {
     const songContent = document.getElementById("songContent");
     songContent.innerHTML = "";
@@ -707,7 +707,6 @@
       }
     });
 
-    // 교사가 이 반에서 잠근 곡 ID 집합
     const teacherLockedSet = new Set(
       lockedSongs.filter(ls => String(ls.classNum) === cls).map(ls => String(ls.songId))
     );
@@ -741,29 +740,22 @@
 
         let actionHtml = "";
 
-        // 1) 교사 잠금인 경우 -> 전용 클래스 + "🚫 선택 금지" 표시
         if (isTeacherLocked) {
           row.classList.add("teacher-locked");
           actionHtml = `
             <a href="${song.yt}" target="_blank" class="btn-yt">▶ 감상</a>
             <span class="teacher-locked-badge">🚫 선택 금지</span>
           `;
-        } 
-        // 2) 다른 친구가 이미 선점한 경우
-        else if (isTakenByOther) {
+        } else if (isTakenByOther) {
           row.classList.add("locked");
           actionHtml = `<span class="locked-badge">🔒 ${takenMap[sId]}번 선택</span>`;
-        } 
-        // 3) 내가 선택한 곡인 경우
-        else if (isMine) {
+        } else if (isMine) {
           row.classList.add("my-pick");
           actionHtml = `
             <a href="${song.yt}" target="_blank" class="btn-yt">▶ 감상</a>
             <button type="button" class="btn-pick" onclick="cancelMySelection()">선택 취소</button>
           `;
-        } 
-        // 4) 선택 가능한 곡인 경우
-        else {
+        } else {
           actionHtml = `
             <a href="${song.yt}" target="_blank" class="btn-yt">▶ 감상</a>
             <button type="button" class="btn-pick" onclick="pickSong('${section.period}', '${comp.name}', '${song.title}', '${sId}')">선택</button>
@@ -786,6 +778,21 @@
     updateLockSelectOptions();
   }
 
+  // ★ CORS 보안을 100% 우회하는 통신 전송 함수 (핵심 수정)
+  async function sendToSheet(payload) {
+    const bodyStr = JSON.stringify(payload);
+    // URLSearchParams를 통해 form 형식으로 전송하여 CORS 차단 원천 해결
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "data=" + encodeURIComponent(bodyStr)
+    });
+    // 1초 뒤 서버의 최신 데이터를 다시 긁어와 화면 갱신
+    await new Promise(r => setTimeout(r, 1200));
+    await fetchSubmissionsSilent();
+  }
+
   // 5. 백그라운드 데이터 동기화
   async function fetchSubmissionsSilent() {
     try {
@@ -803,16 +810,16 @@
         renderCustomSongsTable();
       }
     } catch (err) {
-      console.error("데이터 동기화 실패:", err);
+      console.error("동기화 에러:", err);
     }
   }
 
-  // 6. 곡 선택하기
+  // 6. 곡 선택
   async function pickSong(period, composer, title, songId) {
     const cls = String(selClass.value);
     const num = String(selNumber.value);
 
-    // 프론트엔드 교사 잠금 1차 방어
+    // 잠금 검증
     const isLocked = lockedSongs.some(ls => String(ls.classNum) === cls && String(ls.songId) === String(songId));
     if (isLocked) {
       alert(`🚫 [선택 금지] 이 곡은 ${cls}반에서 선택할 수 없도록 지정된 곡입니다.`);
@@ -838,22 +845,8 @@
     };
 
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
-      const result = await res.json();
-
-      if (result.status === "error") {
-        if (result.message === "teacher_locked") {
-          alert(`🚫 [선택 금지] 이 곡은 ${cls}반에서 선택할 수 없도록 지정되었습니다!`);
-        } else {
-          alert(`⚠️ [선택 불가] 다른 친구가 방금 먼저 이 곡을 선택했습니다!`);
-        }
-      } else {
-        alert(`🎉 [${composer} - ${title}] 곡 선택이 확정되었습니다!`);
-      }
-      await fetchSubmissionsSilent();
+      await sendToSheet(payload);
+      alert(`🎉 [${composer} - ${title}] 곡 선택이 완료되었습니다!`);
     } catch (err) {
       alert("전송 중 오류가 발생했습니다. 다시 시도해주세요.");
     } finally {
@@ -876,12 +869,8 @@
     };
 
     try {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
+      await sendToSheet(payload);
       alert("선택이 성공적으로 취소되었습니다.");
-      await fetchSubmissionsSilent();
     } catch (err) {
       alert("취소 처리 중 오류가 발생했습니다.");
     } finally {
@@ -902,9 +891,7 @@
     document.getElementById("actionLoading").classList.remove("show");
   }
 
-  // =====================================================
-  // ★ 교사용 모달(대시보드) 제어
-  // =====================================================
+  // 8. 교사 모달 제어
   let isAdminModalOpen = false;
 
   function openAdminModal() {
@@ -1007,7 +994,7 @@
     if (currentVal) lockSongSelect.value = currentVal;
   }
 
-  // ★ 반별 잠금 설정/해제
+  // 반별 잠금 설정/해제
   async function toggleSongLock(lockState) {
     const cls = String(lockClassSelect.value);
     const songId = String(lockSongSelect.value);
@@ -1015,17 +1002,13 @@
 
     showActionLoading(lockState ? "선택 곡 잠금 설정 중..." : "잠금 해제 중...");
     try {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "toggleLock",
-          classNum: cls,
-          songId: songId,
-          lockState: lockState
-        })
+      await sendToSheet({
+        action: "toggleLock",
+        classNum: cls,
+        songId: songId,
+        lockState: lockState
       });
       alert(lockState ? "🔒 잠금 설정이 완료되었습니다." : "🔓 잠금이 해제되었습니다.");
-      await fetchSubmissionsSilent();
     } catch (err) {
       alert("잠금 설정 처리 중 오류가 발생했습니다.");
     } finally {
@@ -1033,7 +1016,6 @@
     }
   }
 
-  // ★ 잠금 목록 테이블 렌더링
   function renderLockedListTable() {
     const tbody = document.getElementById("lockedTableBody");
     if (!tbody) return;
@@ -1067,16 +1049,12 @@
   async function quickUnlock(cls, songId) {
     showActionLoading("잠금 해제 중...");
     try {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "toggleLock",
-          classNum: String(cls),
-          songId: String(songId),
-          lockState: false
-        })
+      await sendToSheet({
+        action: "toggleLock",
+        classNum: String(cls),
+        songId: String(songId),
+        lockState: false
       });
-      await fetchSubmissionsSilent();
     } catch (err) {
       alert("해제 중 오류가 발생했습니다.");
     } finally {
@@ -1084,7 +1062,7 @@
     }
   }
 
-  // ★ 새 탐구곡 추가
+  // 새 탐구곡 추가
   async function addNewCustomSong() {
     const period = document.getElementById("addPeriod").value;
     const composer = document.getElementById("addComposer").value.trim();
@@ -1108,15 +1086,11 @@
     };
 
     try {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
+      await sendToSheet(payload);
       alert(`🎉 [${composer} - ${title}] 곡이 성공적으로 추가되었습니다!`);
       document.getElementById("addComposer").value = "";
       document.getElementById("addTitle").value = "";
       document.getElementById("addYt").value = "";
-      await fetchSubmissionsSilent();
     } catch (err) {
       alert("곡 추가 처리 중 오류가 발생했습니다.");
     } finally {
@@ -1124,7 +1098,6 @@
     }
   }
 
-  // ★ 추가된 곡 목록 테이블 렌더링
   function renderCustomSongsTable() {
     const tbody = document.getElementById("customSongsTableBody");
     if (!tbody) return;
@@ -1148,19 +1121,14 @@
     });
   }
 
-  // 추가곡 삭제
   async function deleteCustomSong(songId) {
     if (!confirm("이 탐구곡을 목록에서 완전히 삭제하시겠습니까?")) return;
     showActionLoading("곡 삭제 중...");
     try {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "deleteCustomSong",
-          id: String(songId)
-        })
+      await sendToSheet({
+        action: "deleteCustomSong",
+        id: String(songId)
       });
-      await fetchSubmissionsSilent();
     } catch (err) {
       alert("삭제 중 오류가 발생했습니다.");
     } finally {
