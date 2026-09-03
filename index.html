@@ -34,6 +34,10 @@
     .btn-top-admin { background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 4px; }
     .btn-top-admin:hover { background: #334155; color: white; border-color: #334155; }
 
+    /* 전체 마감 알림 배너 */
+    .global-lock-banner { display: none; background: #fee2e2; border: 1px solid #fecaca; color: #b91c1c; padding: 12px 16px; border-radius: var(--radius); text-align: center; font-size: 0.88rem; font-weight: 800; margin-bottom: 14px; }
+    .global-lock-banner.show { display: block; }
+
     /* 헤더 */
     header { background: #ffffff; border: 1px solid var(--border); padding: 22px 18px; border-radius: var(--radius); text-align: center; margin-bottom: 14px; box-shadow: 0 4px 20px -2px rgba(0,0,0,0.03); }
     header h1 { font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: 6px; letter-spacing: -0.02em; }
@@ -112,7 +116,7 @@
     .admin-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); z-index: 9000; justify-content: center; align-items: flex-start; padding: 20px 12px; overflow-y: auto; }
     .admin-modal-overlay.show { display: flex; }
     
-    .admin-modal-window { background: #ffffff; width: 100%; max-width: 860px; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); overflow: hidden; margin: auto 0; border: 1px solid #cbd5e1; }
+    .admin-modal-window { background: #ffffff; width: 100%; max-width: 880px; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); overflow: hidden; margin: auto 0; border: 1px solid #cbd5e1; }
     .admin-modal-header { background: #1e293b; color: white; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
     .admin-modal-header h2 { font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .btn-close-modal { background: #334155; color: white; border: none; font-size: 1rem; font-weight: 700; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -127,10 +131,20 @@
     .btn-admin-action { background: #334155; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
     .btn-admin-action:hover { background: #1e293b; }
 
-    .table-box { max-height: 220px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: white; }
+    .table-box { max-height: 240px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: white; }
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; white-space: nowrap; text-align: left; }
     th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
     th { background: #f8fafc; color: #475569; position: sticky; top: 0; font-weight: 700; }
+
+    /* 마감 제어 컨트롤 박스 */
+    .lock-control-bar { display: flex; align-items: center; justify-content: space-between; background: #e2e8f0; padding: 12px 16px; border-radius: 8px; margin-bottom: 14px; }
+    .btn-lock-toggle { padding: 8px 16px; font-size: 0.85rem; font-weight: 800; border-radius: 8px; border: none; cursor: pointer; transition: all 0.2s; }
+    .btn-lock-toggle.active { background: #ef4444; color: white; }
+    .btn-lock-toggle.inactive { background: #059669; color: white; }
+
+    /* 관리자 수정/삭제 버튼 */
+    .btn-tbl-edit { padding: 3px 8px; font-size: 0.75rem; background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; border-radius: 4px; cursor: pointer; font-weight: 700; margin-right: 4px; }
+    .btn-tbl-del { padding: 3px 8px; font-size: 0.75rem; background: #fee2e2; color: #ef4444; border: 1px solid #fecaca; border-radius: 4px; cursor: pointer; font-weight: 700; }
 
     .qr-container { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; background: white; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; }
     #qrcode { padding: 10px; background: white; border-radius: 8px; border: 1px solid #e2e8f0; }
@@ -146,6 +160,11 @@
   <!-- 상단 교사용 버튼 -->
   <div class="top-nav">
     <button type="button" class="btn-top-admin" onclick="openAdminModal()">🔒 교사용 관리창 열기</button>
+  </div>
+
+  <!-- 전체 마감 시 학생 화면에 노출되는 배너 -->
+  <div id="globalLockBanner" class="global-lock-banner">
+    ⛔ 현재 탐구곡 선택 및 수정이 마감되었습니다. (감상만 가능합니다)
   </div>
 
   <header>
@@ -167,7 +186,7 @@
     </div>
     <div id="statusBanner" class="status-banner">
       <span class="status-text" id="statusText"></span>
-      <button type="button" class="btn-cancel-select" onclick="cancelMySelection()">선택 취소</button>
+      <button type="button" id="btnCancelSelect" class="btn-cancel-select" onclick="cancelMySelection()">선택 취소</button>
     </div>
   </div>
 
@@ -189,26 +208,21 @@
     </div>
 
     <div class="admin-modal-body">
-      <!-- 1. QR 코드 -->
-      <div class="admin-box">
-        <div class="admin-box-title">
-          <span>📱 학생 접속용 실시간 QR 코드</span>
+      <!-- 0. 학생 선택 전체 마감 컨트롤 바 -->
+      <div class="lock-control-bar">
+        <div>
+          <strong style="font-size: 0.95rem; color: #1e293b;">학생 선택/수정 마감 스위치</strong>
+          <p style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">마감 시 학생들은 선택/취소가 불가능하며 감상(듣기)만 가능해집니다.</p>
         </div>
-        <p style="font-size: 0.78rem; color: var(--text-sub); margin-bottom: 8px;">교실 TV나 빔프로젝터에 띄워두시면 학생들이 폰 카메라로 찍어 즉시 입장합니다.</p>
-        <div style="display: flex; gap: 6px; margin-bottom: 8px;">
-          <input type="text" id="qrUrlInput" placeholder="웹사이트 URL" style="font-size: 0.82rem; padding: 7px 10px;" />
-          <button type="button" class="btn-admin-action" onclick="generateQrCode()">QR 생성</button>
-        </div>
-        <div class="qr-container">
-          <div id="qrcode"></div>
-          <p style="font-size: 0.76rem; color: #475569; font-weight: 600;">기본 카메라로 QR을 스캔하세요.</p>
-        </div>
+        <button type="button" id="btnGlobalLockToggle" class="btn-lock-toggle inactive" onclick="toggleGlobalLock()">
+          🔓 현재: 선택 가능 (클릭 시 마감)
+        </button>
       </div>
 
-      <!-- 2. 학급별 현황 및 엑셀 다운로드 -->
+      <!-- 1. 학급별 현황 및 엑셀 다운로드 (교사 직접 수정/삭제 포함) -->
       <div class="admin-box">
         <div class="admin-box-title">
-          <span>📊 학급별 제출 현황 실시간 조회</span>
+          <span>📊 학급별 제출 현황 (수정 / 삭제 관리)</span>
           <button type="button" class="btn-excel" onclick="exportToExcel()">📥 전체 엑셀(XLSX) 저장</button>
         </div>
         <div style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
@@ -227,6 +241,7 @@
                 <th>시대</th>
                 <th>작곡가</th>
                 <th>곡명</th>
+                <th>관리</th>
               </tr>
             </thead>
             <tbody id="teacherTableBody"></tbody>
@@ -234,7 +249,7 @@
         </div>
       </div>
 
-      <!-- 3. 반별 선택 잠금 관리 -->
+      <!-- 2. 반별 선택 잠금 관리 -->
       <div class="admin-box">
         <div class="admin-box-title">
           <span>🔒 반별 특정 곡 선택 금지(잠금) 관리</span>
@@ -261,8 +276,8 @@
         </div>
       </div>
 
-      <!-- 4. 새 탐구곡 추가 및 등록 목록 -->
-      <div class="admin-box" style="margin-bottom: 0;">
+      <!-- 3. 새 탐구곡 추가 및 등록 목록 -->
+      <div class="admin-box">
         <div class="admin-box-title">
           <span>➕ 새 탐구곡 추가 & 등록 목록</span>
         </div>
@@ -294,6 +309,22 @@
             </thead>
             <tbody id="customSongsTableBody"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- 4. QR 코드 (제일 아래로 이동!) -->
+      <div class="admin-box" style="margin-bottom: 0;">
+        <div class="admin-box-title">
+          <span>📱 학생 접속용 실시간 QR 코드</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-sub); margin-bottom: 8px;">교실 TV나 빔프로젝터에 띄워두시면 학생들이 폰 카메라로 찍어 즉시 입장합니다.</p>
+        <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+          <input type="text" id="qrUrlInput" placeholder="웹사이트 URL" style="font-size: 0.82rem; padding: 7px 10px;" />
+          <button type="button" class="btn-admin-action" onclick="generateQrCode()">QR 생성</button>
+        </div>
+        <div class="qr-container">
+          <div id="qrcode"></div>
+          <p style="font-size: 0.76rem; color: #475569; font-weight: 600;">기본 카메라로 QR을 스캔하세요.</p>
         </div>
       </div>
     </div>
@@ -622,6 +653,7 @@
   let currentSubmissions = [];
   let lockedSongs = [];
   let customSongs = [];
+  let isGlobalLocked = false;
   let activeTabIdx = 0;
   let qrcodeObj = null;
 
@@ -685,7 +717,7 @@
     renderSongList();
   }
 
-  // 4. 곡 목록 렌더링
+  // 4. 곡 목록 렌더링 (마감 상태 시 선택/취소 비활성화 & 감상 유지)
   function renderSongList() {
     const songContent = document.getElementById("songContent");
     songContent.innerHTML = "";
@@ -694,6 +726,10 @@
     const num = String(selNumber.value);
     const data = getIntegratedMusicData();
     const section = data[activeTabIdx] || data[0];
+
+    // 전체 마감 배너
+    const globalLockBanner = document.getElementById("globalLockBanner");
+    globalLockBanner.classList.toggle("show", isGlobalLocked);
 
     const takenMap = {};
     let mySelection = null;
@@ -711,11 +747,16 @@
       lockedSongs.filter(ls => String(ls.classNum) === cls).map(ls => String(ls.songId))
     );
 
+    // 상단 본인 선택 배너
     const banner = document.getElementById("statusBanner");
     const statusText = document.getElementById("statusText");
+    const btnCancelSelect = document.getElementById("btnCancelSelect");
+
     if (mySelection) {
       banner.classList.add("show");
       statusText.innerHTML = `현재 선택: <strong>[${mySelection.composer}] ${mySelection.title}</strong>`;
+      // 전체 마감 시 취소 버튼 숨김
+      btnCancelSelect.style.display = isGlobalLocked ? "none" : "block";
     } else {
       banner.classList.remove("show");
     }
@@ -740,22 +781,44 @@
 
         let actionHtml = "";
 
-        if (isTeacherLocked) {
+        // 1) 전체 마감인 경우: 감상 버튼만 남기고 선택 버튼 차단
+        if (isGlobalLocked) {
+          if (isMine) {
+            row.classList.add("my-pick");
+            actionHtml = `
+              <a href="${song.yt}" target="_blank" class="btn-yt">▶ 감상</a>
+              <span class="locked-badge" style="color:#4f46e5; background:#ede9fe;">★ 나의 확정곡</span>
+            `;
+          } else {
+            actionHtml = `
+              <a href="${song.yt}" target="_blank" class="btn-yt">▶ 감상</a>
+              <span class="locked-badge" style="color:#94a3b8;">마감됨</span>
+            `;
+          }
+        }
+        // 2) 교사 개별 반 잠금인 경우
+        else if (isTeacherLocked) {
           row.classList.add("teacher-locked");
           actionHtml = `
             <a href="${song.yt}" target="_blank" class="btn-yt">▶ 감상</a>
             <span class="teacher-locked-badge">🚫 선택 금지</span>
           `;
-        } else if (isTakenByOther) {
+        } 
+        // 3) 다른 학생 선점인 경우
+        else if (isTakenByOther) {
           row.classList.add("locked");
           actionHtml = `<span class="locked-badge">🔒 ${takenMap[sId]}번 선택</span>`;
-        } else if (isMine) {
+        } 
+        // 4) 본인 선택곡인 경우
+        else if (isMine) {
           row.classList.add("my-pick");
           actionHtml = `
             <a href="${song.yt}" target="_blank" class="btn-yt">▶ 감상</a>
             <button type="button" class="btn-pick" onclick="cancelMySelection()">선택 취소</button>
           `;
-        } else {
+        } 
+        // 5) 선택 가능한 경우
+        else {
           actionHtml = `
             <a href="${song.yt}" target="_blank" class="btn-yt">▶ 감상</a>
             <button type="button" class="btn-pick" onclick="pickSong('${section.period}', '${comp.name}', '${song.title}', '${sId}')">선택</button>
@@ -778,17 +841,15 @@
     updateLockSelectOptions();
   }
 
-  // ★ CORS 보안을 100% 우회하는 통신 전송 함수 (핵심 수정)
+  // ★ CORS 우회 백그라운드 전송 함수
   async function sendToSheet(payload) {
     const bodyStr = JSON.stringify(payload);
-    // URLSearchParams를 통해 form 형식으로 전송하여 CORS 차단 원천 해결
     await fetch(SCRIPT_URL, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: "data=" + encodeURIComponent(bodyStr)
     });
-    // 1초 뒤 서버의 최신 데이터를 다시 긁어와 화면 갱신
     await new Promise(r => setTimeout(r, 1200));
     await fetchSubmissionsSilent();
   }
@@ -801,9 +862,11 @@
       currentSubmissions = data.submissions || [];
       lockedSongs = data.lockedSongs || [];
       customSongs = data.customSongs || [];
+      isGlobalLocked = (data.isGlobalLocked === true);
 
       renderTabBar();
       renderSongList();
+      updateGlobalLockButton();
       if (isAdminModalOpen) {
         renderTeacherTable();
         renderLockedListTable();
@@ -814,12 +877,16 @@
     }
   }
 
-  // 6. 곡 선택
+  // 6. 학생 곡 선택
   async function pickSong(period, composer, title, songId) {
+    if (isGlobalLocked) {
+      alert("⛔ 현재 탐구곡 선택이 마감되어 선택할 수 없습니다.");
+      return;
+    }
+
     const cls = String(selClass.value);
     const num = String(selNumber.value);
 
-    // 잠금 검증
     const isLocked = lockedSongs.some(ls => String(ls.classNum) === cls && String(ls.songId) === String(songId));
     if (isLocked) {
       alert(`🚫 [선택 금지] 이 곡은 ${cls}반에서 선택할 수 없도록 지정된 곡입니다.`);
@@ -854,8 +921,13 @@
     }
   }
 
-  // 7. 선택 취소
+  // 7. 학생 선택 취소
   async function cancelMySelection() {
+    if (isGlobalLocked) {
+      alert("⛔ 현재 마감되어 선택을 취소하거나 변경할 수 없습니다.");
+      return;
+    }
+
     const cls = selClass.value;
     const num = selNumber.value;
 
@@ -891,7 +963,9 @@
     document.getElementById("actionLoading").classList.remove("show");
   }
 
-  // 8. 교사 모달 제어
+  // =====================================================
+  // ★ 교사 전용 관리자 대시보드 로직
+  // =====================================================
   let isAdminModalOpen = false;
 
   function openAdminModal() {
@@ -907,6 +981,7 @@
       }
       generateQrCode();
 
+      updateGlobalLockButton();
       renderTeacherTable();
       renderLockedListTable();
       renderCustomSongsTable();
@@ -928,25 +1003,41 @@
     }
   });
 
-  function generateQrCode() {
-    const url = document.getElementById("qrUrlInput").value.trim();
-    if (!url) {
-      alert("주소를 입력해주세요.");
-      return;
-    }
-    const qrContainer = document.getElementById("qrcode");
-    qrContainer.innerHTML = "";
+  // ★ 학생 전체 선택/수정 마감 토글
+  async function toggleGlobalLock() {
+    const nextState = !isGlobalLocked;
+    const msg = nextState 
+      ? "학생들의 선택 및 수정을 전면 마감하시겠습니까?\n(학생들은 감상만 가능해집니다)" 
+      : "마감을 해제하고 학생들이 다시 자유롭게 선택할 수 있게 하시겠습니까?";
+    if (!confirm(msg)) return;
 
-    qrcodeObj = new QRCode(qrContainer, {
-      text: url,
-      width: 160,
-      height: 160,
-      colorDark : "#1e1b4b",
-      colorLight : "#ffffff",
-      correctLevel : QRCode.CorrectLevel.H
-    });
+    showActionLoading(nextState ? "전체 마감 잠금 설정 중..." : "마감 잠금 해제 중...");
+    try {
+      await sendToSheet({
+        action: "toggleGlobalLock",
+        isLocked: nextState
+      });
+      alert(nextState ? "🔒 전체 마감 처리가 완료되었습니다." : "🔓 마감이 해제되었습니다.");
+    } catch (err) {
+      alert("처리 중 오류가 발생했습니다.");
+    } finally {
+      hideActionLoading();
+    }
   }
 
+  function updateGlobalLockButton() {
+    const btn = document.getElementById("btnGlobalLockToggle");
+    if (!btn) return;
+    if (isGlobalLocked) {
+      btn.className = "btn-lock-toggle active";
+      btn.innerText = "🔒 현재: 마감 잠금됨 (클릭 시 마감 해제)";
+    } else {
+      btn.className = "btn-lock-toggle inactive";
+      btn.innerText = "🔓 현재: 선택 가능 (클릭 시 마감 잠금)";
+    }
+  }
+
+  // ★ 교사용 테이블 렌더링 (수정 / 삭제 기능 포함)
   function renderTeacherTable() {
     if (!isAdminModalOpen) return;
     const filter = filterClass.value;
@@ -958,6 +1049,11 @@
 
     filtered.sort((a, b) => Number(a.classNum) - Number(b.classNum) || Number(a.studentNum) - Number(b.studentNum));
 
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#94a3b8;">제출된 내역이 없습니다.</td></tr>`;
+      return;
+    }
+
     filtered.forEach(item => {
       const tr = document.createElement("tr");
       tr.innerHTML = `
@@ -967,8 +1063,104 @@
         <td>${item.period}</td>
         <td>${item.composer}</td>
         <td><strong>${item.title}</strong></td>
+        <td>
+          <button type="button" class="btn-tbl-edit" onclick="adminEditStudent('${item.classNum}', '${item.studentNum}')">수정</button>
+          <button type="button" class="btn-tbl-del" onclick="adminDeleteStudent('${item.classNum}', '${item.studentNum}')">삭제</button>
+        </td>
       `;
       tbody.appendChild(tr);
+    });
+  }
+
+  // ★ 교사에 의한 학생 선택곡 직접 수정
+  async function adminEditStudent(cls, num) {
+    const allSongs = [];
+    getIntegratedMusicData().forEach(sec => {
+      sec.composers.forEach(comp => {
+        comp.songs.forEach(song => {
+          allSongs.push({
+            id: String(song.id),
+            period: sec.period,
+            composer: comp.name,
+            title: song.title,
+            text: `[${sec.period}] ${comp.name} - ${song.title}`
+          });
+        });
+      });
+    });
+
+    const songChoices = allSongs.map((s, idx) => `${idx + 1}. ${s.text}`).join("\n");
+    const input = prompt(`[${cls}반 ${num}번] 학생의 변경할 곡 번호를 입력하세요:\n\n` + songChoices);
+    if (!input) return;
+
+    const chosenIdx = parseInt(input, 10) - 1;
+    if (isNaN(chosenIdx) || chosenIdx < 0 || chosenIdx >= allSongs.length) {
+      alert("❌ 잘못된 번호입니다.");
+      return;
+    }
+
+    const chosenSong = allSongs[chosenIdx];
+    if (!confirm(`[${cls}반 ${num}번] 학생의 선택곡을\n[${chosenSong.composer} - ${chosenSong.title}] (으)로 변경하시겠습니까?`)) return;
+
+    showActionLoading("교사 권한으로 학생 곡 수정 중...");
+    const now = new Date();
+    const timestamp = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+    try {
+      await sendToSheet({
+        action: "adminUpdateSubmission",
+        timestamp,
+        classNum: String(cls),
+        studentNum: String(num),
+        period: chosenSong.period,
+        composer: chosenSong.composer,
+        title: chosenSong.title,
+        songId: chosenSong.id
+      });
+      alert("✅ 수정이 완료되었습니다.");
+    } catch (err) {
+      alert("수정 처리 중 오류가 발생했습니다.");
+    } finally {
+      hideActionLoading();
+    }
+  }
+
+  // ★ 교사에 의한 학생 선택 기록 직접 삭제
+  async function adminDeleteStudent(cls, num) {
+    if (!confirm(`정말로 [${cls}반 ${num}번] 학생의 제출 기록을 삭제하시겠습니까?\n(해당 학생의 곡은 다시 빈 상태로 돌아갑니다)`)) return;
+
+    showActionLoading("학생 기록 삭제 중...");
+    try {
+      await sendToSheet({
+        action: "adminDeleteSubmission",
+        classNum: String(cls),
+        studentNum: String(num)
+      });
+      alert("✅ 삭제가 완료되었습니다.");
+    } catch (err) {
+      alert("삭제 처리 중 오류가 발생했습니다.");
+    } finally {
+      hideActionLoading();
+    }
+  }
+
+  // QR 코드 생성
+  function generateQrCode() {
+    const url = document.getElementById("qrUrlInput").value.trim();
+    if (!url) {
+      alert("주소를 입력해주세요.");
+      return;
+    }
+    const qrContainer = document.getElementById("qrcode");
+    qrContainer.innerHTML = "";
+
+    qrcodeObj = new QRCode(qrContainer, {
+      text: url,
+      width: 150,
+      height: 150,
+      colorDark : "#1e1b4b",
+      colorLight : "#ffffff",
+      correctLevel : QRCode.CorrectLevel.H
     });
   }
 
@@ -994,7 +1186,6 @@
     if (currentVal) lockSongSelect.value = currentVal;
   }
 
-  // 반별 잠금 설정/해제
   async function toggleSongLock(lockState) {
     const cls = String(lockClassSelect.value);
     const songId = String(lockSongSelect.value);
@@ -1062,7 +1253,6 @@
     }
   }
 
-  // 새 탐구곡 추가
   async function addNewCustomSong() {
     const period = document.getElementById("addPeriod").value;
     const composer = document.getElementById("addComposer").value.trim();
