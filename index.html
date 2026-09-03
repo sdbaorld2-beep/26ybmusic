@@ -79,9 +79,10 @@
     .song-row.locked .btn-yt { background: #e2e8f0 !important; color: #94a3b8 !important; pointer-events: none; }
     .locked-badge { font-size: 0.72rem; font-weight: 700; color: #94a3b8; padding: 4px 6px; }
 
-    /* 로딩 인디케이터 */
-    .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.75); z-index: 999; justify-content: center; align-items: center; font-weight: 700; color: var(--primary); }
-    .loading-overlay.show { display: flex; }
+    /* 작업 처리 중 팝업 (선택/취소 클릭 시에만 잠깐 작동) */
+    .action-loading { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 999; justify-content: center; align-items: center; }
+    .action-loading.show { display: flex; }
+    .action-loading-box { background: white; padding: 18px 24px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; color: #1e293b; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
 
     /* 교사 전용 영역 */
     .teacher-section { margin-top: 32px; border-top: 1px dashed #cbd5e1; padding-top: 20px; text-align: center; }
@@ -101,7 +102,10 @@
 </head>
 <body>
 
-<div id="loading" class="loading-overlay">⏳ 실시간 데이터 동기화 중...</div>
+<!-- 버튼 클릭 시에만 잠시 뜨는 안내 팝업 -->
+<div id="actionLoading" class="action-loading">
+  <div class="action-loading-box" id="actionLoadingText">⏳ 처리 중입니다...</div>
+</div>
 
 <div class="container">
   <header>
@@ -168,10 +172,8 @@
 </div>
 
 <script>
-  // 1. Google Apps Script 연동 URL
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz6EBWe9-7GI5IOOm9_dM9_eySn8AadUrEuBaTY1tuXjRx7_OYiTBZV7aLf_Lr6r4mutA/exec";
 
-  // 2. 음악 데이터베이스
   const musicData = [
     {
       period: "바로크",
@@ -487,10 +489,9 @@
     }
   ];
 
-  let currentSubmissions = []; // 서버에서 실시간 동기화되는 목록
+  let currentSubmissions = [];
   let activeTabIdx = 0;
 
-  // 3. 초기 세팅
   const selClass = document.getElementById("selClass");
   const filterClass = document.getElementById("filterClass");
   for (let c = 1; c <= 10; c++) {
@@ -503,7 +504,6 @@
     selNumber.add(new Option(`${n}번`, n));
   }
 
-  // 4. 가로 탭 바 렌더링
   const tabBar = document.getElementById("tabBar");
   musicData.forEach((section, idx) => {
     const btn = document.createElement("button");
@@ -522,7 +522,6 @@
     renderSongList();
   }
 
-  // 5. 컴팩트 곡 리스트 렌더링 (반별 잠금 및 내 선택 표시)
   function renderSongList() {
     const songContent = document.getElementById("songContent");
     songContent.innerHTML = "";
@@ -531,7 +530,6 @@
     const num = selNumber.value;
     const section = musicData[activeTabIdx];
 
-    // 현재 반에서 이미 선택된 곡 매핑
     const takenMap = {};
     let mySelection = null;
 
@@ -544,7 +542,6 @@
       }
     });
 
-    // 상태 배너 갱신
     const banner = document.getElementById("statusBanner");
     const statusText = document.getElementById("statusText");
     if (mySelection) {
@@ -554,7 +551,6 @@
       banner.classList.remove("show");
     }
 
-    // 곡 카드 렌더링
     section.composers.forEach(comp => {
       const compBadge = document.createElement("div");
       compBadge.className = "composer-badge";
@@ -569,7 +565,7 @@
         row.className = "song-row";
 
         const isMine = mySelection && mySelection.songId === song.id;
-        const takenByOther = takenMap[song.id] && takenMap[song.id] !== num;
+        const takenByOther = takenMap[song.id] && String(takenMap[song.id]) !== String(num);
 
         if (isMine) row.classList.add("my-pick");
         if (takenByOther) row.classList.add("locked");
@@ -605,22 +601,19 @@
     });
   }
 
-  // 6. 구글 시트에서 최신 데이터 가져오기 (GET)
-  async function fetchSubmissions() {
-    showLoading(true);
+  // ★ 백그라운드 무소음 실시간 동기화 (로딩창 전혀 안 뜸)
+  async function fetchSubmissionsSilent() {
     try {
       const res = await fetch(SCRIPT_URL);
       currentSubmissions = await res.json();
       renderSongList();
       if (isTeacherUnlocked) renderTeacherTable();
     } catch (err) {
-      console.error(err);
-    } finally {
-      showLoading(false);
+      console.error("데이터 동기화 실패:", err);
     }
   }
 
-  // 7. 곡 선택하기 (POST 전송)
+  // 곡 선택
   async function pickSong(period, composer, title, songId) {
     const cls = selClass.value;
     const num = selNumber.value;
@@ -628,7 +621,7 @@
     const confirmMsg = `[${cls}반 ${num}번] 학생의 탐구곡으로\n[${composer} - ${title}]\n을(를) 확정하시겠습니까?`;
     if (!confirm(confirmMsg)) return;
 
-    showLoading(true);
+    showActionLoading("선택곡 저장 중입니다...");
     const now = new Date();
     const timestamp = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
 
@@ -650,38 +643,30 @@
       const result = await res.json();
 
       if (result.status === "error" && result.message === "duplicate") {
-        alert(`⚠️ [선택 불가] 다른 학생이 방금 먼저 이 곡을 선택했습니다!`);
+        alert(`⚠️ [선택 불가] 다른 친구가 방금 먼저 이 곡을 선택했습니다!`);
       } else {
-        alert(`🎉 [${composer} - ${title}] 곡 선택이 완료되었습니다!`);
+        alert(`🎉 [${composer} - ${title}] 곡 선택이 확정되었습니다!`);
       }
-      await fetchSubmissions();
+      await fetchSubmissionsSilent();
     } catch (err) {
       alert("전송 중 오류가 발생했습니다. 다시 시도해주세요.");
     } finally {
-      showLoading(false);
+      hideActionLoading();
     }
   }
 
-  // 8. 선택 취소하기
+  // 선택 취소 (행 완전 삭제 요청)
   async function cancelMySelection() {
     const cls = selClass.value;
     const num = selNumber.value;
 
     if (!confirm(`[${cls}반 ${num}번] 선택을 취소하시겠습니까?`)) return;
 
-    showLoading(true);
-    // 구글 시트에 빈 곡으로 덮어써서 초기화
-    const now = new Date();
-    const timestamp = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-
+    showActionLoading("선택 취소 처리 중입니다...");
     const payload = {
-      timestamp,
+      action: "cancel",
       classNum: cls,
-      studentNum: num,
-      period: "",
-      composer: "",
-      title: "",
-      songId: ""
+      studentNum: num
     };
 
     try {
@@ -690,11 +675,11 @@
         body: JSON.stringify(payload)
       });
       alert("선택이 성공적으로 취소되었습니다.");
-      await fetchSubmissions();
+      await fetchSubmissionsSilent();
     } catch (err) {
       alert("취소 처리 중 오류가 발생했습니다.");
     } finally {
-      showLoading(false);
+      hideActionLoading();
     }
   }
 
@@ -702,11 +687,16 @@
     renderSongList();
   }
 
-  function showLoading(show) {
-    document.getElementById("loading").classList.toggle("show", show);
+  function showActionLoading(text) {
+    document.getElementById("actionLoadingText").innerText = `⏳ ${text}`;
+    document.getElementById("actionLoading").classList.add("show");
   }
 
-  // 9. 교사 전용 관리자 모드 (비밀번호: 6464)
+  function hideActionLoading() {
+    document.getElementById("actionLoading").classList.remove("show");
+  }
+
+  // 교사 모드
   let isTeacherUnlocked = false;
   function toggleTeacherMode() {
     const panel = document.getElementById("teacherPanel");
@@ -733,7 +723,6 @@
     const tbody = document.getElementById("teacherTableBody");
     tbody.innerHTML = "";
 
-    // 빈 값 제외
     const validList = currentSubmissions.filter(i => i.title && i.title !== "");
     const filtered = filter === "ALL" ? validList : validList.filter(i => String(i.classNum) === String(filter));
 
@@ -753,7 +742,6 @@
     });
   }
 
-  // 10. 엑셀 다운로드
   function exportToExcel() {
     const validList = currentSubmissions.filter(i => i.title && i.title !== "");
     if (validList.length === 0) {
@@ -778,10 +766,10 @@
     XLSX.writeFile(workbook, `음악감상_탐구곡_선정결과_${today}.xlsx`);
   }
 
-  // 시작 시 실행 및 8초마다 실시간 자동 동기화
+  // 시작 시 실행 및 6초마다 조용한 백그라운드 자동 동기화
   window.onload = () => {
-    fetchSubmissions();
-    setInterval(fetchSubmissions, 8000);
+    fetchSubmissionsSilent();
+    setInterval(fetchSubmissionsSilent, 6000);
   };
 </script>
 
