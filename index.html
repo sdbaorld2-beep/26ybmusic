@@ -29,7 +29,7 @@
     body { background-color: var(--bg); color: var(--text); padding: 16px 12px 60px; line-height: 1.4; }
     .container { max-width: 840px; margin: 0 auto; }
 
-    /* 상단 교사용 바로가기 바 */
+    /* 상단 교사용 바로가기 */
     .top-nav { display: flex; justify-content: flex-end; margin-bottom: 8px; }
     .btn-top-admin { background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 4px; }
     .btn-top-admin:hover { background: #334155; color: white; border-color: #334155; }
@@ -60,7 +60,7 @@
     .tab-btn { flex: 1; min-width: 72px; padding: 10px 4px; background: #f1f5f9; border: none; border-radius: 8px; font-size: 0.88rem; font-weight: 700; color: #64748b; cursor: pointer; transition: all 0.2s; white-space: nowrap; text-align: center; }
     .tab-btn.active { background: var(--primary); color: #ffffff; box-shadow: 0 4px 10px rgba(88, 86, 214, 0.25); }
 
-    /* 작곡가 라벨 바 */
+    /* 작곡가 헤더 */
     .composer-badge { 
       font-size: 0.98rem; 
       font-weight: 800; 
@@ -73,7 +73,6 @@
       display: flex; 
       align-items: center; 
       gap: 6px; 
-      letter-spacing: -0.01em;
     }
     .song-list { display: flex; flex-direction: column; gap: 6px; }
 
@@ -84,7 +83,7 @@
     .song-main { flex: 1; min-width: 0; padding-right: 10px; }
     .song-title { font-size: 0.88rem; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* 액션 버튼 */
+    /* 버튼 스타일 */
     .btn-actions { display: flex; align-items: center; gap: 7px; }
     .btn-yt { min-width: 68px; padding: 7px 12px; background: #fee2e2; color: #ef4444; border-radius: 7px; text-decoration: none; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
     .btn-yt:hover { background: #fecaca; }
@@ -93,21 +92,23 @@
     .btn-pick:hover { background: var(--primary); color: white; border-color: var(--primary); }
     .song-row.my-pick .btn-pick { background: var(--primary); color: white; border-color: var(--primary); }
 
-    /* 🔒 잠김 스타일 */
+    /* 🔒 학생 선점 잠김 */
     .song-row.locked { background: var(--disabled-bg); border-color: #e2e8f0; }
     .song-row.locked .song-title { color: #94a3b8; text-decoration: line-through; }
     .song-row.locked .btn-yt { background: #e2e8f0 !important; color: #94a3b8 !important; pointer-events: none; }
     .locked-badge { font-size: 0.74rem; font-weight: 700; color: #94a3b8; padding: 5px 8px; }
-    .teacher-locked-badge { font-size: 0.74rem; font-weight: 700; color: #ef4444; background: #fee2e2; padding: 5px 8px; border-radius: 6px; }
 
-    /* 작업 처리 중 팝업 */
+    /* 🚫 교사 잠금 (선택 금지) 스타일 */
+    .song-row.teacher-locked { background: #fff1f2 !important; border-color: #fecdd3 !important; }
+    .song-row.teacher-locked .song-title { color: #9f1239; text-decoration: line-through; }
+    .teacher-locked-badge { font-size: 0.74rem; font-weight: 800; color: #be123c; background: #ffe4e6; padding: 6px 12px; border-radius: 6px; display: inline-block; }
+
+    /* 로딩 인디케이터 */
     .action-loading { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 9999; justify-content: center; align-items: center; }
     .action-loading.show { display: flex; }
     .action-loading-box { background: white; padding: 18px 24px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; color: #1e293b; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
 
-    /* =========================================================
-       ★ 새 창(모달 팝업) 형태로 열리는 교사용 전용 대시보드
-       ========================================================= */
+    /* 교사 전용 독립 모달 창 */
     .admin-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); z-index: 9000; justify-content: center; align-items: flex-start; padding: 20px 12px; overflow-y: auto; }
     .admin-modal-overlay.show { display: flex; }
     
@@ -126,7 +127,7 @@
     .btn-admin-action { background: #334155; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
     .btn-admin-action:hover { background: #1e293b; }
 
-    .table-box { max-height: 240px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: white; }
+    .table-box { max-height: 220px; overflow-y: auto; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: white; }
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; white-space: nowrap; text-align: left; }
     th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
     th { background: #f8fafc; color: #475569; position: sticky; top: 0; font-weight: 700; }
@@ -137,15 +138,12 @@
 </head>
 <body>
 
-<!-- 작업 중 팝업 -->
 <div id="actionLoading" class="action-loading">
   <div class="action-loading-box" id="actionLoadingText">⏳ 처리 중입니다...</div>
 </div>
 
-<!-- =====================================================
-     ★ 상단 우측 교사용 모드 버튼 (맨 위로 이동!)
-     ===================================================== -->
 <div class="container">
+  <!-- 상단 교사용 모드 버튼 -->
   <div class="top-nav">
     <button type="button" class="btn-top-admin" onclick="openAdminModal()">🔒 교사용 관리창 열기</button>
   </div>
@@ -181,7 +179,7 @@
 </div>
 
 <!-- =====================================================
-     ★ 교사 전용 독립 대시보드 창 (새 창 모달)
+     ★ 교사 전용 관리자 대시보드 창
      ===================================================== -->
 <div id="adminModal" class="admin-modal-overlay">
   <div class="admin-modal-window">
@@ -191,12 +189,12 @@
     </div>
 
     <div class="admin-modal-body">
-      <!-- 1. QR 코드 안내 -->
+      <!-- 1. 학생 접속용 QR 코드 -->
       <div class="admin-box">
         <div class="admin-box-title">
           <span>📱 학생 접속용 실시간 QR 코드</span>
         </div>
-        <p style="font-size: 0.78rem; color: var(--text-sub); margin-bottom: 8px;">교실 TV 화면에 이 창을 띄워두시면 학생들이 스마트폰 카메라로 바로 스캔하여 접속합니다.</p>
+        <p style="font-size: 0.78rem; color: var(--text-sub); margin-bottom: 8px;">교실 TV나 빔프로젝터에 띄워두시면 학생들이 폰 카메라로 찍어 즉시 입장합니다.</p>
         <div style="display: flex; gap: 6px; margin-bottom: 8px;">
           <input type="text" id="qrUrlInput" placeholder="웹사이트 URL" style="font-size: 0.82rem; padding: 7px 10px;" />
           <button type="button" class="btn-admin-action" onclick="generateQrCode()">QR 생성</button>
@@ -239,16 +237,17 @@
       <!-- 3. 반별 선택 잠금(선택 금지) 관리 -->
       <div class="admin-box">
         <div class="admin-box-title">
-          <span>🔒 반별 특정 곡 선택 금지(잠금) 설정</span>
+          <span>🔒 반별 특정 곡 선택 금지(잠금) 관리</span>
         </div>
+        <p style="font-size: 0.78rem; color: var(--text-sub); margin-bottom: 10px;">특정 학급에서 특정 곡을 고르지 못하도록 강제로 잠그거나 해제합니다.</p>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
           <select id="lockClassSelect" style="flex: 1; min-width: 100px; font-size: 0.82rem; padding: 6px 8px;"></select>
           <select id="lockSongSelect" style="flex: 2; min-width: 180px; font-size: 0.82rem; padding: 6px 8px;"></select>
           <button type="button" class="btn-admin-action" onclick="toggleSongLock(true)">🔒 선택반 잠금</button>
-          <button type="button" class="btn-admin-action" style="background:#64748b;" onclick="toggleSongLock(false)">🔓 해제</button>
+          <button type="button" class="btn-admin-action" style="background:#64748b;" onclick="toggleSongLock(false)">🔓 잠금 해제</button>
         </div>
-        <div style="font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px;">현재 잠금 목록:</div>
-        <div class="table-box" style="max-height: 120px;">
+        <div style="font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px;">현재 설정된 반별 잠금 목록:</div>
+        <div class="table-box" style="max-height: 130px;">
           <table>
             <thead>
               <tr>
@@ -262,10 +261,10 @@
         </div>
       </div>
 
-      <!-- 4. 새 탐구곡 추가 -->
+      <!-- 4. 새 탐구곡 추가 및 등록된 곡 목록 조회 -->
       <div class="admin-box" style="margin-bottom: 0;">
         <div class="admin-box-title">
-          <span>➕ 새 탐구곡 추가하기</span>
+          <span>➕ 새 탐구곡 추가 & 등록 목록</span>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 10px;">
           <select id="addPeriod" style="font-size: 0.82rem; padding: 6px 8px;">
@@ -275,11 +274,27 @@
             <option value="민족주의">민족주의</option>
             <option value="근현대">근현대</option>
           </select>
-          <input type="text" id="addComposer" placeholder="작곡가" style="font-size: 0.82rem; padding: 6px 8px;" />
-          <input type="text" id="addTitle" placeholder="곡명" style="font-size: 0.82rem; padding: 6px 8px;" />
-          <input type="text" id="addYt" placeholder="유튜브 링크" style="font-size: 0.82rem; padding: 6px 8px;" />
+          <input type="text" id="addComposer" placeholder="작곡가 (예: 바흐)" style="font-size: 0.82rem; padding: 6px 8px;" />
+          <input type="text" id="addTitle" placeholder="곡명 (예: 미뉴에트)" style="font-size: 0.82rem; padding: 6px 8px;" />
+          <input type="text" id="addYt" placeholder="유튜브 링크 URL" style="font-size: 0.82rem; padding: 6px 8px;" />
         </div>
-        <button type="button" class="btn-admin-action" style="width: 100%; background: var(--primary);" onclick="addNewCustomSong()">➕ 탐구곡 목록에 추가</button>
+        <button type="button" class="btn-admin-action" style="width: 100%; background: var(--primary); margin-bottom: 12px;" onclick="addNewCustomSong()">➕ 탐구곡 목록에 추가하기</button>
+
+        <div style="font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px;">내가 추가한 탐구곡 목록:</div>
+        <div class="table-box" style="max-height: 130px;">
+          <table>
+            <thead>
+              <tr>
+                <th>시대</th>
+                <th>작곡가</th>
+                <th>곡명</th>
+                <th>유튜브</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody id="customSongsTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -640,8 +655,8 @@
         compGroup = { name: cs.composer, songs: [] };
         periodSection.composers.push(compGroup);
       }
-      if (!compGroup.songs.some(s => s.id === cs.id)) {
-        compGroup.songs.push({ id: cs.id, title: cs.title, yt: cs.yt });
+      if (!compGroup.songs.some(s => String(s.id) === String(cs.id))) {
+        compGroup.songs.push({ id: String(cs.id), title: cs.title, yt: cs.yt });
       }
     });
     return data;
@@ -670,7 +685,7 @@
     renderSongList();
   }
 
-  // 4. 곡 목록 렌더링 (작곡가 시각적 강조)
+  // 4. 곡 목록 렌더링 (★교사 잠금 시 "🚫 선택 금지" 뱃지 표시 및 클릭 원천 차단)
   function renderSongList() {
     const songContent = document.getElementById("songContent");
     songContent.innerHTML = "";
@@ -685,13 +700,14 @@
 
     currentSubmissions.forEach(item => {
       if (String(item.classNum) === cls) {
-        takenMap[item.songId] = item.studentNum;
+        takenMap[String(item.songId)] = item.studentNum;
         if (String(item.studentNum) === num) {
           mySelection = item;
         }
       }
     });
 
+    // 교사가 이 반에서 잠근 곡 ID 집합
     const teacherLockedSet = new Set(
       lockedSongs.filter(ls => String(ls.classNum) === cls).map(ls => String(ls.songId))
     );
@@ -718,27 +734,39 @@
         const row = document.createElement("div");
         row.className = "song-row";
 
-        const isMine = mySelection && String(mySelection.songId) === String(song.id);
-        const isTeacherLocked = teacherLockedSet.has(String(song.id));
-        const isTakenByOther = takenMap[song.id] && String(takenMap[song.id]) !== num;
-
-        if (isMine) row.classList.add("my-pick");
-        if (isTeacherLocked || isTakenByOther) row.classList.add("locked");
+        const sId = String(song.id);
+        const isMine = mySelection && String(mySelection.songId) === sId;
+        const isTeacherLocked = teacherLockedSet.has(sId);
+        const isTakenByOther = takenMap[sId] && String(takenMap[sId]) !== num;
 
         let actionHtml = "";
+
+        // 1) 교사 잠금인 경우 -> 전용 클래스 + "🚫 선택 금지" 표시
         if (isTeacherLocked) {
-          actionHtml = `<span class="teacher-locked-badge">🚫 선택 불가 (교사 잠금)</span>`;
-        } else if (isTakenByOther) {
-          actionHtml = `<span class="locked-badge">🔒 ${takenMap[song.id]}번 선택</span>`;
-        } else if (isMine) {
+          row.classList.add("teacher-locked");
+          actionHtml = `
+            <a href="${song.yt}" target="_blank" class="btn-yt">▶ 감상</a>
+            <span class="teacher-locked-badge">🚫 선택 금지</span>
+          `;
+        } 
+        // 2) 다른 친구가 이미 선점한 경우
+        else if (isTakenByOther) {
+          row.classList.add("locked");
+          actionHtml = `<span class="locked-badge">🔒 ${takenMap[sId]}번 선택</span>`;
+        } 
+        // 3) 내가 선택한 곡인 경우
+        else if (isMine) {
+          row.classList.add("my-pick");
           actionHtml = `
             <a href="${song.yt}" target="_blank" class="btn-yt">▶ 감상</a>
             <button type="button" class="btn-pick" onclick="cancelMySelection()">선택 취소</button>
           `;
-        } else {
+        } 
+        // 4) 선택 가능한 곡인 경우
+        else {
           actionHtml = `
             <a href="${song.yt}" target="_blank" class="btn-yt">▶ 감상</a>
-            <button type="button" class="btn-pick" onclick="pickSong('${section.period}', '${comp.name}', '${song.title}', '${song.id}')">선택</button>
+            <button type="button" class="btn-pick" onclick="pickSong('${section.period}', '${comp.name}', '${song.title}', '${sId}')">선택</button>
           `;
         }
 
@@ -772,16 +800,24 @@
       if (isAdminModalOpen) {
         renderTeacherTable();
         renderLockedListTable();
+        renderCustomSongsTable();
       }
     } catch (err) {
       console.error("데이터 동기화 실패:", err);
     }
   }
 
-  // 6. 곡 선택
+  // 6. 곡 선택하기
   async function pickSong(period, composer, title, songId) {
-    const cls = selClass.value;
-    const num = selNumber.value;
+    const cls = String(selClass.value);
+    const num = String(selNumber.value);
+
+    // 프론트엔드 교사 잠금 1차 방어
+    const isLocked = lockedSongs.some(ls => String(ls.classNum) === cls && String(ls.songId) === String(songId));
+    if (isLocked) {
+      alert(`🚫 [선택 금지] 이 곡은 ${cls}반에서 선택할 수 없도록 지정된 곡입니다.`);
+      return;
+    }
 
     const confirmMsg = `[${cls}반 ${num}번] 학생의 곡으로\n[${composer} - ${title}]\n을(를) 확정하시겠습니까?`;
     if (!confirm(confirmMsg)) return;
@@ -798,7 +834,7 @@
       period,
       composer,
       title,
-      songId
+      songId: String(songId)
     };
 
     try {
@@ -808,8 +844,12 @@
       });
       const result = await res.json();
 
-      if (result.status === "error" && result.message === "duplicate") {
-        alert(`⚠️ [선택 불가] 다른 친구가 방금 먼저 이 곡을 선택했습니다!`);
+      if (result.status === "error") {
+        if (result.message === "teacher_locked") {
+          alert(`🚫 [선택 금지] 이 곡은 ${cls}반에서 선택할 수 없도록 지정되었습니다!`);
+        } else {
+          alert(`⚠️ [선택 불가] 다른 친구가 방금 먼저 이 곡을 선택했습니다!`);
+        }
       } else {
         alert(`🎉 [${composer} - ${title}] 곡 선택이 확정되었습니다!`);
       }
@@ -863,7 +903,7 @@
   }
 
   // =====================================================
-  // ★ 교사용 모달(새 창 대시보드) 제어 로직
+  // ★ 교사용 모달(대시보드) 제어
   // =====================================================
   let isAdminModalOpen = false;
 
@@ -872,9 +912,8 @@
     if (inputPw === "6464") {
       isAdminModalOpen = true;
       document.getElementById("adminModal").classList.add("show");
-      document.body.style.overflow = "hidden"; // 배경 스크롤 방지
+      document.body.style.overflow = "hidden";
 
-      // QR 코드 초기 생성
       const qrInput = document.getElementById("qrUrlInput");
       if (!qrInput.value) {
         qrInput.value = window.location.href.split('#')[0];
@@ -883,6 +922,7 @@
 
       renderTeacherTable();
       renderLockedListTable();
+      renderCustomSongsTable();
       updateLockSelectOptions();
     } else if (inputPw !== null) {
       alert("❌ 비밀번호가 일치하지 않습니다.");
@@ -895,14 +935,12 @@
     document.body.style.overflow = "auto";
   }
 
-  // 모달 배경 클릭 시 닫기
   document.getElementById("adminModal").addEventListener("click", function(e) {
     if (e.target === this) {
       closeAdminModal();
     }
   });
 
-  // QR 코드 생성
   function generateQrCode() {
     const url = document.getElementById("qrUrlInput").value.trim();
     if (!url) {
@@ -922,7 +960,6 @@
     });
   }
 
-  // 교사용 테이블 렌더링
   function renderTeacherTable() {
     if (!isAdminModalOpen) return;
     const filter = filterClass.value;
@@ -948,7 +985,6 @@
     });
   }
 
-  // 반별 잠금 옵션 갱신
   function updateLockSelectOptions() {
     const lockSongSelect = document.getElementById("lockSongSelect");
     if (!lockSongSelect) return;
@@ -959,7 +995,7 @@
     getIntegratedMusicData().forEach(sec => {
       sec.composers.forEach(comp => {
         comp.songs.forEach(song => {
-          allSongs.push({ id: song.id, text: `[${sec.period}] ${comp.name} - ${song.title}` });
+          allSongs.push({ id: String(song.id), text: `[${sec.period}] ${comp.name} - ${song.title}` });
         });
       });
     });
@@ -971,9 +1007,10 @@
     if (currentVal) lockSongSelect.value = currentVal;
   }
 
+  // ★ 반별 잠금 설정/해제
   async function toggleSongLock(lockState) {
-    const cls = lockClassSelect.value;
-    const songId = lockSongSelect.value;
+    const cls = String(lockClassSelect.value);
+    const songId = String(lockSongSelect.value);
     if (!songId) return;
 
     showActionLoading(lockState ? "선택 곡 잠금 설정 중..." : "잠금 해제 중...");
@@ -987,6 +1024,7 @@
           lockState: lockState
         })
       });
+      alert(lockState ? "🔒 잠금 설정이 완료되었습니다." : "🔓 잠금이 해제되었습니다.");
       await fetchSubmissionsSilent();
     } catch (err) {
       alert("잠금 설정 처리 중 오류가 발생했습니다.");
@@ -995,6 +1033,7 @@
     }
   }
 
+  // ★ 잠금 목록 테이블 렌더링
   function renderLockedListTable() {
     const tbody = document.getElementById("lockedTableBody");
     if (!tbody) return;
@@ -1009,7 +1048,7 @@
     getIntegratedMusicData().forEach(sec => {
       sec.composers.forEach(comp => {
         comp.songs.forEach(song => {
-          songNameMap[song.id] = `${song.title} (${comp.name})`;
+          songNameMap[String(song.id)] = `${song.title} (${comp.name})`;
         });
       });
     });
@@ -1018,7 +1057,7 @@
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td><strong>${ls.classNum}반</strong></td>
-        <td>${songNameMap[ls.songId] || ls.songId}</td>
+        <td>${songNameMap[String(ls.songId)] || ls.songId}</td>
         <td><button type="button" style="padding:3px 8px; font-size:0.75rem; background:#fee2e2; color:#ef4444; border:1px solid #fecaca; border-radius:4px; cursor:pointer;" onclick="quickUnlock('${ls.classNum}', '${ls.songId}')">해제</button></td>
       `;
       tbody.appendChild(tr);
@@ -1032,8 +1071,8 @@
         method: "POST",
         body: JSON.stringify({
           action: "toggleLock",
-          classNum: cls,
-          songId: songId,
+          classNum: String(cls),
+          songId: String(songId),
           lockState: false
         })
       });
@@ -1045,6 +1084,7 @@
     }
   }
 
+  // ★ 새 탐구곡 추가
   async function addNewCustomSong() {
     const period = document.getElementById("addPeriod").value;
     const composer = document.getElementById("addComposer").value.trim();
@@ -1079,6 +1119,50 @@
       await fetchSubmissionsSilent();
     } catch (err) {
       alert("곡 추가 처리 중 오류가 발생했습니다.");
+    } finally {
+      hideActionLoading();
+    }
+  }
+
+  // ★ 추가된 곡 목록 테이블 렌더링
+  function renderCustomSongsTable() {
+    const tbody = document.getElementById("customSongsTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+
+    if (customSongs.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8;">추가된 탐구곡이 없습니다.</td></tr>`;
+      return;
+    }
+
+    customSongs.forEach(cs => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${cs.period}</strong></td>
+        <td>${cs.composer}</td>
+        <td>${cs.title}</td>
+        <td><a href="${cs.yt}" target="_blank" style="color:#ef4444; font-weight:700; text-decoration:none;">▶ 링크</a></td>
+        <td><button type="button" style="padding:3px 8px; font-size:0.75rem; background:#fee2e2; color:#ef4444; border:1px solid #fecaca; border-radius:4px; cursor:pointer;" onclick="deleteCustomSong('${cs.id}')">삭제</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // 추가곡 삭제
+  async function deleteCustomSong(songId) {
+    if (!confirm("이 탐구곡을 목록에서 완전히 삭제하시겠습니까?")) return;
+    showActionLoading("곡 삭제 중...");
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "deleteCustomSong",
+          id: String(songId)
+        })
+      });
+      await fetchSubmissionsSilent();
+    } catch (err) {
+      alert("삭제 중 오류가 발생했습니다.");
     } finally {
       hideActionLoading();
     }
