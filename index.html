@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 음악 감상과 비평 - 서양음악사 시대별 모둠 탐구곡 선정</title>
+  <!-- 엑셀(XLSX) 생성을 위한 SheetJS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --primary-light: #ede9fe;
+      --bg: #fdfaf7;
+      --card-bg: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --yt-red: #ff0000;
+      --accent: #ec4899;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif; }
+    body { background-color: var(--bg); color: var(--text-main); padding: 16px; line-height: 1.5; }
+    .container { max-width: 920px; margin: 0 auto; }
+
+    header { background: linear-gradient(135deg, #7c3aed, #ec4899); color: white; padding: 28px 20px; border-radius: 18px; text-align: center; box-shadow: 0 10px 25px -5px rgba(124, 58, 237, 0.2); margin-bottom: 24px; }
+    header h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px; }
+    header p { font-size: 0.95rem; opacity: 0.92; line-height: 1.4; }
+
+    .card { background: var(--card-bg); padding: 22px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); border: 1px solid var(--border); margin-bottom: 22px; }
+    .card h2 { font-size: 1.2rem; color: #111827; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; border-left: 5px solid var(--primary); padding-left: 10px; }
+
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.85rem; font-weight: 700; color: #374151; }
+    select, input { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; outline: none; background: #fafafa; transition: all 0.2s ease; }
+    select:focus, input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15); }
+
+    /* 시대 및 곡 목록 */
+    .period-title { font-size: 1.1rem; font-weight: 800; color: var(--primary); margin: 26px 0 12px; padding: 6px 12px; background: var(--primary-light); border-radius: 8px; display: inline-block; }
+    .composer-badge { font-weight: 700; font-size: 0.95rem; color: #374151; margin: 14px 0 6px 4px; display: flex; align-items: center; gap: 6px; }
+    .song-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .song-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: #fff; transition: all 0.2s; }
+    .song-item:hover { border-color: #c4b5fd; background: #fcfaff; transform: translateY(-1px); }
+    .song-item.selected { border-color: var(--primary); background: #f5f3ff; }
+    
+    .song-select-label { display: flex; align-items: center; gap: 12px; flex: 1; cursor: pointer; }
+    .song-title { font-size: 0.95rem; font-weight: 600; color: #1f2937; }
+    .song-extra { font-size: 0.8rem; color: var(--accent); font-weight: bold; margin-left: 6px; }
+
+    .yt-btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; background: var(--yt-red); color: white; border-radius: 8px; text-decoration: none; font-size: 0.82rem; font-weight: 700; transition: background 0.2s; white-space: nowrap; margin-left: 10px; }
+    .yt-btn:hover { background: #cc0000; }
+
+    .btn-submit { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 1.05rem; font-weight: 800; cursor: pointer; margin-top: 18px; transition: background 0.2s; box-shadow: 0 4px 14px rgba(124, 58, 237, 0.3); }
+    .btn-submit:hover { background: var(--primary-hover); }
+
+    /* 교사 전용 영역 */
+    .teacher-section { border-top: 3px dashed #cbd5e1; padding-top: 24px; margin-top: 36px; }
+    .teacher-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .btn-excel { background: #059669; color: white; padding: 10px 18px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-excel:hover { background: #047857; }
+    .btn-clear { background: #94a3b8; color: white; padding: 8px 12px; border: none; border-radius: 8px; cursor: pointer; font-size: 0.8rem; }
+    .btn-clear:hover { background: #64748b; }
+
+    .table-wrapper { overflow-x: auto; max-height: 400px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; text-align: left; white-space: nowrap; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    th { background: #f9fafb; font-weight: 700; color: #4b5563; position: sticky; top: 0; z-index: 1; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🎼 2026 음악 감상과 비평: 시대별 모둠 탐구곡 선정</h1>
+    <p>오른쪽 <strong>[▶ 감상하기]</strong> 버튼을 눌러 유튜브 음원을 직접 들어본 후, 원하는 탐구곡 1곡을 선택해주세요.<br>※ 같은 반 내에서는 동일한 곡을 중복으로 선택할 수 없습니다.</p>
+  </header>
+
+  <!-- 1. 학생 정보 입력 -->
+  <div class="card">
+    <h2>1. 학생 정보 입력</h2>
+    <div class="grid-form">
+      <div class="form-group">
+        <label for="selClass">학급 (반)</label>
+        <select id="selClass"></select>
+      </div>
+      <div class="form-group">
+        <label for="selNumber">번호</label>
+        <select id="selNumber"></select>
+      </div>
+      <div class="form-group">
+        <label for="inpName">이름 (모둠 대표)</label>
+        <input type="text" id="inpName" placeholder="예: 김민지" required />
+      </div>
+      <div class="form-group">
+        <label for="inpGroup">모둠 번호/이름</label>
+        <input type="text" id="inpGroup" placeholder="예: 3모둠" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 탐구곡 감상 및 선택 -->
+  <div class="card">
+    <h2>2. 탐구곡 감상 및 선택 (1곡)</h2>
+    <div id="musicListContainer">
+      <!-- 전달해주신 곡 목록이 자동으로 렌더링됩니다 -->
+    </div>
+    <button class="btn-submit" onclick="submitSelection()">선택곡 최종 제출하기</button>
+  </div>
+
+  <!-- 3. 교사 전용 관리 현황 & 엑셀 저장 -->
+  <div class="card teacher-section">
+    <div class="teacher-top">
+      <h2>📊 [교사용] 반별 모둠 선정 현황</h2>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-excel" onclick="exportToExcel()">📥 전체 결과 엑셀(XLSX) 다운로드</button>
+        <button class="btn-clear" onclick="clearData()">내역 초기화</button>
+      </div>
+    </div>
+    <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+      <label for="filterClass">반별 보기 필터:</label>
+      <select id="filterClass" onchange="renderTable()" style="padding: 6px 12px;">
+        <option value="ALL">전체 학급 (1반~10반)</option>
+      </select>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>제출일시</th>
+            <th>학급</th>
+            <th>번호</th>
+            <th>이름</th>
+            <th>모둠</th>
+            <th>음악사 시대</th>
+            <th>작곡가</th>
+            <th>선택곡</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 전달해주신 전체 데이터베이스 (유튜브 링크 포함)
+  const fullMusicData = [
+    {
+      period: "바로크 (Baroque)",
+      composers: [
+        {
+          name: "몬테베르디",
+          songs: [
+            { id: "B_MON_1", title: "오르페오 3막", yt: "https://youtu.be/ojDcpfd4Z3Q?si=k2fW9Br_DJ0_4rKP" }
+          ]
+        },
+        {
+          name: "비발디",
+          songs: [
+            { id: "B_VIV_1", title: "리코더 협주곡 RV.443", yt: "https://youtu.be/22qnUZoEkb8?si=qiAcaB8sD748oZzD" },
+            { id: "B_VIV_2", title: "오페라 그리셀라 중 '두 줄기의 바람이 휘몰아치고'", yt: "https://youtu.be/2O9OfxS0r08?si=CnxtkfFt6Z5t7ee7" },
+            { id: "B_VIV_3", title: "바이올린 협주곡 RV.356", yt: "https://youtu.be/46w3KOy_ros?si=WP6McoUGr2HSg86w" },
+            { id: "B_VIV_4", title: "세상에 참 평화 없어라 RV.630", yt: "https://youtu.be/MujJNMFuYQ4?si=m-_hl2P4ghISx3wN" }
+          ]
+        },
+        {
+          name: "바흐",
+          songs: [
+            { id: "B_BAC_1", title: "평균율 클라비어 곡집 1권 프렐류드와 푸가 BWV.846", yt: "https://youtu.be/p81e0tO8EbI?si=w8nJPU3PX_3VCmGu" },
+            { id: "B_BAC_2", title: "무반주 바이올린 파르티타 2번 샤콘느 BWV.1004", yt: "https://youtu.be/1F7c8zIhBGg?si=eV_GZo96pRCdOvpe" },
+            { id: "B_BAC_3", title: "토카타와 푸가 d단조 BWV 565", yt: "https://youtu.be/oOmcs7FG8OA?si=dihPB6jo7wk1liea" },
+            { id: "B_BAC_4", title: "크리스마스 오라토리오 1부", yt: "https://youtu.be/Ucf2rizTm04?si=M_AyEwDJBdO8eFfU" },
+            { id: "B_BAC_5", title: "하프시코드 협주곡 5번", yt: "https://youtu.be/l3F5snm_4ug?si=Thk4ZBUmxASTjBYx" },
+            { id: "B_BAC_6", title: "커피 칸타타 BWV.211", yt: "https://youtu.be/8trGk3LuX9k?si=jsg657JIEGTCgw9y" },
+            { id: "B_BAC_7", title: "브란덴부르크 협주곡 2번", yt: "https://youtu.be/meKqSzDXHZw?si=HNa_2kOd7cdk4SEq" },
+            { id: "B_BAC_8", title: "브란덴부르크 협주곡 3번", yt: "https://youtu.be/Czsd13Mmcg0?si=TzEr3_Aiozx-Y7H1" },
+            { id: "B_BAC_9", title: "브란덴부르크 협주곡 5번", yt: "https://youtu.be/gIgqeA76cdU?si=PJSyn_5rydOqpVOz" },
+            { id: "B_BAC_10", title: "칸타타 예수 인류의 소망 기쁨 BWV 147", yt: "https://youtu.be/GWtoeYznx8E?si=qG8467JoukMamRDu" },
+            { id: "B_BAC_11", title: "칸타타 눈뜨라고 부르는 소리 있어 BWV 140", yt: "https://youtu.be/bgcPRc1t2jg?si=WkgGbKOyvR6E-4P5" }
+          ]
+        },
+        {
+          name: "파헬벨",
+          songs: [
+            { id: "B_PAC_1", title: "캐논 변주곡", yt: "https://youtu.be/hW3ck9U-xKU?si=rCe-9xHrpARfXDnm" }
+          ]
+        },
+        {
+          name: "헨델",
+          songs: [
+            { id: "B_HAN_1", title: "수상음악 모음곡", yt: "https://youtu.be/rm3JctfSdZc?si=eCPVTJ3HVdyJjGAT" },
+            { id: "B_HAN_2", title: "합주 협주곡 12번", yt: "https://youtu.be/CipOiCzFOXk?si=3t_Pix0Qlm—IOlm" },
+            { id: "B_HAN_3", title: "사라방드", yt: "https://youtu.be/8RahYPd-i8k?si=j2fCryRi4PeYxI4j" },
+            { id: "B_HAN_4", title: "왕궁의 불꽃놀이", yt: "https://youtu.be/EkttBYzD-jY?si=we4moyhZsbgETeUc" },
+            { id: "B_HAN_5", title: "하프 협주곡 6번 HWV 294", yt: "https://youtu.be/bO2PICfCQgY?si=nu9TNdGdOxt_TIUu" },
+            { id: "B_HAN_6", title: "오르간 협주곡 6번", yt: "https://youtu.be/Mo6ekt2kTVg?si=-P2i6N00M6FAwxvL" },
+            { id: "B_HAN_7", title: "메시아 중 '시온의 딸들아 기뻐하라'", yt: "https://youtu.be/65n_pQd2_do?si=4CoBqByMvidWjPsi" }
+          ]
+        },
+        {
+          name: "헨리 퍼셀",
+          songs: [
+            { id: "B_PUR_1", title: "음악은 잠시동안", yt: "https://youtu.be/TwnSN-KoO5c?si=lZ9xIb2_9kGUsknW" }
+          ]
+        }
+      ]
+    },
+    {
+      period: "고전시대 (Classical)",
+      composers: [
+        {
+          name: "하이든",
+          songs: [
+            { id: "C_HAY_1", title: "러시아 4중주 Op.33 no.1", yt: "https://youtu.be/nWJgSdN1NEM?si=R2Y5oY0tLaxl3rG0" },
+            { id: "C_HAY_2", title: "현악 4중주 '종달새'", yt: "https://youtu.be/kqnjVNKhWnc?si=UtfBKl9kLWRKE26C" },
+            { id: "C_HAY_3", title: "현악 4중주 '황제'", yt: "https://youtu.be/Rr_pW38L1u4?si=MeInPU5u4l9tErJr" },
+            { id: "C_HAY_4", title: "바이올린 협주곡 2번", yt: "https://youtu.be/MmIm5sXa2hI?si=RDKmQNCZlR4HK5gI" },
+            { id: "C_HAY_5", title: "교향곡 101번 '시계' 2악장", yt: "https://youtu.be/mTlVtVPrOFo?si=KqH6m2OqAHJLVcv9" },
+            { id: "C_HAY_6", title: "교향곡 104번 '런던'", yt: "https://youtu.be/l9bbz0tHVf4?si=etcqRxwQKxaPdemq" }
+          ]
+        },
+        {
+          name: "모차르트",
+          songs: [
+            { id: "C_MOZ_1", title: "교향곡 40번 1악장", yt: "https://youtu.be/rcI9z0z9Ae4?si=1bHhoFD30GI-m4WQ" },
+            { id: "C_MOZ_2", title: "피가로의 결혼 서곡", yt: "https://youtu.be/fbe2I7GHsNs?si=BG7cui5NtW4fCpgQ" },
+            { id: "C_MOZ_3", title: "호른 협주곡 4번", yt: "https://youtu.be/226c9a7k224?si=yyIHvHuuSzHPRqnG" },
+            { id: "C_MOZ_4", title: "아이네 클라이네 나흐트 무지크 (현악 세레나데 K.525)", yt: "https://youtu.be/czBSj6_6rkE?si=McyBGXHLPpoBFaKW" },
+            { id: "C_MOZ_5", title: "레퀴엠 중 라크리모사", yt: "https://youtu.be/MafAZeag1_0?si=yuLy-6ImLOIGz4v3" },
+            { id: "C_MOZ_6", title: "피아노 협주곡 23번 1악장", yt: "https://youtu.be/T1ABGGLnyqo?si=DUAh_RPhxIViT65y" },
+            { id: "C_MOZ_7", title: "피아노 협주곡 23번 2악장", yt: "https://youtu.be/mDRAuGsVD8I?si=TOec_AVvxWtClBO6" },
+            { id: "C_MOZ_8", title: "마술피리 중 '파파게노 파파게나 이중창'", yt: "https://youtu.be/I8Q-UlrNaM0?si=aQMzPFsXYMDymDhh", note: "(길이 짧음)" },
+            { id: "C_MOZ_9", title: "교향곡 25번 사단조 K.183 1악장", yt: "https://youtu.be/QSsYrQkEDzM?si=tUbOX2Nw4RnfaRSk" },
+            { id: "C_MOZ_10", title: "피아노 협주곡 9번 K.271", yt: "https://youtu.be/54k5eG48t5c?si=yNFgK1w396lqPIAo" },
+            { id: "C_MOZ_11", title: "디베르티멘토 D장조 K.136", yt: "https://youtu.be/_pmycGg65xI?si=h6xG5uSQMrrx4nqE" }
+          ]
+        },
+        {
+          name: "베토벤",
+          songs: [
+            { id: "C_BEE_1", title: "피아노 소나타 14번 '월광'", yt: "https://youtu.be/uTjOXAzUTQA?si=_nK_GPMLKPGVOx0D" },
+            { id: "C_BEE_2", title: "바이올린 소나타 9번 '크로이쳐'", yt: "https://youtu.be/RCCcYnwUAwM?si=GUTJm4upAeUUw26j" },
+            { id: "C_BEE_3", title: "피아노 협주곡 4번", yt: "https://youtu.be/rD7aAq6yvJo?si=2dtNJBc_pf3_hyJW" },
+            { id: "C_BEE_4", title: "피아노 협주곡 5번 '황제'", yt: "https://youtu.be/qP9gE8Enxfo?si=ZPnDRNMAR0IGToJf" },
+            { id: "C_BEE_5", title: "피아노 소나타 3번 1악장", yt: "https://youtu.be/YN7_E3O05pM?si=8QujSkIMmWiTz_u6" },
+            { id: "C_BEE_6", title: "바이올린 협주곡 3악장", yt: "https://youtu.be/1dbOIkYtafw?si=yUmn_C8SE_pW0nd-" },
+            { id: "C_BEE_7", title: "엘리제를 위하여", yt: "https://youtu.be/n4YZKJQKFFk?si=f8fUgACDTpkVXpqR" },
+            { id: "C_BEE_8", title: "교향곡 7번 1악장", yt: "https://youtu.be/cXR6ubka5RE?si=PFKY63V5Sq3Y9K3l" },
+            { id: "C_BEE_9", title: "바이올린 소나타 5번 1악장 '봄'", yt: "https://youtu.be/dCzSLm0Lpxw?si=0NO0hvIxuEyKWPwC" },
+            { id: "C_BEE_10", title: "피아노 소나타 8번 '비창' 3악장", yt: "https://youtu.be/DNouyWhngck?si=DSYHZlgN8a4NGZaY" }
+          ]
+        },
+        {
+          name: "글루크",
+          songs: [
+            { id: "C_GLU_1", title: "오르페오와 에우리디체 중 '정령들의 춤'", yt: "https://youtu.be/-URNx2mXOKE?si=3STa34rEQWnQhkX8", note: "(길이 짧음)" }
+          ]
+        },
+        {
+          name: "살리에리",
+          songs: [
+            { id: "C_SAL_1", title: "라 폴리아 주제에 의한 26개의 관현악 변주곡", yt: "https://youtu.be/GbC1wRk20vA?si=nXgjbdl6q5PwBYKV" }
+          ]
+        }
+      ]
+    },
+    {
+      period: "낭만주의 (Romantic)",
+      composers: [
+        {
+          name: "로시니",
+          songs: [
+            { id: "R_ROS_1", title: "윌리엄 텔 서곡", yt: "https://youtu.be/RIhDfXSZYmA?si=CYVwf9gwHHPrymap" },
+            { id: "R_ROS_2", title: "세비야의 이발사 서곡", yt: "https://youtu.be/yqt-ya1BLDE?si=8zxJv-267zU01Njy" },
+            { id: "R_ROS_3", title: "세비야의 이발사 중 '방금 들린 당신의 목소리'", yt: "https://youtu.be/iVQZZzYQh6E?si=Igg0wUiOWZg2scS5" }
+          ]
+        },
+        {
+          name: "바그너",
+          songs: [
+            { id: "R_WAG_1", title: "트리스탄과 이졸데 전주곡, 사랑과 죽음", yt: "https://youtu.be/yGxe_7uqWFs?si=Bo0wveOVf7y4OHGB" },
+            { id: "R_WAG_2", title: "니벨룽의 반지 중 '발퀴레의 기행'", yt: "https://youtu.be/gieQ6jL1K70?si=-DzbqK-JC0gNL-Bs" },
+            { id: "R_WAG_3", title: "로엔그린 3막 전주곡", yt: "https://youtu.be/IegneIVbNms?si=q6-nGQSgzkX34RYJ" },
+            { id: "R_WAG_4", title: "로엔그린 중 '결혼식 합창'", yt: "https://youtu.be/cHDblcFOTL4?si=g6GcjTuhOGfoy54G" },
+            { id: "R_WAG_5", title: "베젠동크 가곡집 5번 '꿈'", yt: "https://youtu.be/9VzOpRyTIl0?si=KCVnxBm6Zg3Imzgd" }
+          ]
+        },
+        {
+          name: "베르디",
+          songs: [
+            { id: "R_VER_1", title: "라 트라비아타 중 '축배의 노래'", yt: "https://youtu.be/gLnfVdwv9ls?si=dtW4XB6rpzXonxGM" },
+            { id: "R_VER_2", title: "라 트라비아타 중 '아 그대였던가, 언제나 자유롭게'", yt: "https://youtu.be/5jcrTTn3v-o?si=ycbdZa8SrXu69yoP" },
+            { id: "R_VER_3", title: "나부코 중 '히브리 노예들의 합창'", yt: "https://youtu.be/OqWWpXfO7ts?si=xY1YGa6fM6WuMSEK" },
+            { id: "R_VER_4", title: "아이다 중 '개선행진곡'", yt: "https://youtu.be/E5T7qSg9Joc?si=xcdZtZtLtzmuNmZH" },
+            { id: "R_VER_5", title: "리골레토 중 '그리운 그 이름'", yt: "https://youtu.be/KitDiBV0TEc?si=BbONZGkt1mkWEG9u" }
+          ]
+        },
+        {
+          name: "브람스",
+          songs: [
+            { id: "R_BRA_1", title: "피아노 독주곡 Op.118 No.2 인터메조", yt: "https://youtu.be/myLSZutC1dE?si=BY5b0bGNYW_kvjMi" },
+            { id: "R_BRA_2", title: "헝가리 무곡 5번", yt: "https://youtu.be/mbrvUe1BD0U?si=2FfMZ-G_In0JdGRY" },
+            { id: "R_BRA_3", title: "교향곡 4번 2악장", yt: "https://youtu.be/sc0IEAMCQpE?si=PwcX6T-DP7zr_IMT" },
+            { id: "R_BRA_4", title: "교향곡 1번 4악장", yt: "https://youtu.be/HMr1pV1HFVY?si=YTD4gxyoQ9tnLYB1" },
+            { id: "R_BRA_5", title: "운명의 노래", yt: "https://youtu.be/4smcwZx2y6M?si=zqZ7Ie5h5uPlDIPP" },
+            { id: "R_BRA_6", title: "피아노 소나타 3번 5악장", yt: "https://youtu.be/MUtk81KsliQ?si=cKSdXKK9pkgCI4zP" },
+            { id: "R_BRA_7", title: "대학축전 서곡", yt: "https://youtu.be/UBqXNxQxPys?si=-HTru1weK8fCRMJB" }
+          ]
+        },
+        {
+          name: "쇼팽",
+          songs: [
+            { id: "R_CHO_1", title: "녹턴 Op.9 No.2", yt: "https://youtu.be/tTGEo3scnq8?si=D4RJi43UjcKmQ18c" },
+            { id: "R_CHO_2", title: "즉흥 환상곡", yt: "https://youtu.be/H4v4Ipl_UJI?si=Hz3BHXtebQxjzwe5" },
+            { id: "R_CHO_3", title: "연습곡 Op.25 No.11 '겨울바람'", yt: "https://youtu.be/-k-bqgIwgB0?si=ibkqbaMzFhEz3yMJ" },
+            { id: "R_CHO_4", title: "영웅 폴로네즈", yt: "https://youtu.be/d3IKMiv8AHw?si=4bXZ8Il-NC4usXJT" },
+            { id: "R_CHO_5", title: "왈츠 7번", yt: "https://youtu.be/Z2jdhmJKXg4?si=B3dymBOWFJHCKo70" },
+            { id: "R_CHO_6", title: "에튀드 Op.10 3번 '이별'", yt: "https://youtu.be/gLE0lE8rD1s?si=mrrrIO3CMhm4135m" },
+            { id: "R_CHO_7", title: "발라드 4번", yt: "https://youtu.be/e1kSNJOReco?si=hix-9ZoFLjP8ZQL4" },
+            { id: "R_CHO_8", title: "스케르초 2번", yt: "https://youtu.be/OCUSalQf-jY?si=JUUpqMyr5k438sqg" },
+            { id: "R_CHO_9", title: "피아노 협주곡 2번", yt: "https://youtu.be/8AOXfY47L38?si=Sdhs25Zi9vuN5E7I" }
+          ]
+        },
+        {
+          name: "슈베르트",
+          songs: [
+            { id: "R_SCH_1", title: "현악 4중주 '죽음과 소녀'", yt: "https://youtu.be/fsxQ-eD5_C4?si=rLULeEz2jiTdkFpc" },
+            { id: "R_SCH_2", title: "피아노 트리오 2번 2악장", yt: "https://youtu.be/X3f_G0eO1zE?si=450QkN5SEigoIui_" },
+            { id: "R_SCH_3", title: "겨울 나그네 중 '보리수'", yt: "https://youtu.be/ITZ5VNbldXU?si=preCtVxVi9C-5OcL" },
+            { id: "R_SCH_4", title: "세레나데", yt: "https://youtu.be/15GfRzMd3qw?si=iuQNXJy0EcFkTFe2" }
+          ]
+        },
+        {
+          name: "슈만",
+          songs: [
+            { id: "R_SCM_1", title: "연가곡 '시인의 사랑'", yt: "https://youtu.be/BRTycmIak8Q?si=cZL-RaPuw7RuKZpT" },
+            { id: "R_SCM_2", title: "미르테의 꽃 중 '헌정'", yt: "https://youtu.be/UXDz0aByZVc?si=2_-7g4VrrojrpAGM" },
+            { id: "R_SCM_3", title: "어린이 정경", yt: "https://youtu.be/oY2dgJ2SX30?si=4ajjG22TsGyUPKaf" }
+          ]
+        },
+        {
+          name: "차이콥스키",
+          songs: [
+            { id: "R_TCH_1", title: "호두까기 인형", yt: "https://youtu.be/lGvucG6UW10?si=8rDwOPjygs-7k88r" },
+            { id: "R_TCH_2", title: "잠자는 숲속의 미녀 중 '왈츠'", yt: "https://youtu.be/g6NTl9-7XX4?si=4HYpY19BFmKYDjri" },
+            { id: "R_TCH_3", title: "어린이를 위한 앨범", yt: "https://youtu.be/ArCD0fapEv8?si=YEFjBYkfPN8AeYoD" },
+            { id: "R_TCH_4", title: "교향곡 6번 '비창'", yt: "https://youtu.be/65nvqmVhZ3g?si=gTCpSajumr4LUy7k" },
+            { id: "R_TCH_5", title: "로미오와 줄리엣 환상 서곡", yt: "https://youtu.be/8e60SZ-L9_U?si=xLyse-v2xznALeAL" },
+            { id: "R_TCH_6", title: "바이올린 협주곡 D장조 Op.35 1악장", yt: "https://youtu.be/IZ15N1R3MnU?si=qRNrv0duJGbh8p5w" },
+            { id: "R_TCH_7", title: "피아노 협주곡 1번", yt: "https://youtu.be/YXL0dkG-Qro?si=u4YN4kaCuJnMeEkh" },
+            { id: "R_TCH_8", title: "현을 위한 세레나데 C장조 Op.48 No.2", yt: "https://youtu.be/uDWTBaYegvY?si=nPOsJwClkH8bStFa" },
+            { id: "R_TCH_9", title: "교향곡 5번 2악장", yt: "https://youtu.be/1SCS8ofFF54?si=oA-kU4LgqbmIBOQa" }
+          ]
+        },
+        {
+          name: "파가니니",
+          songs: [
+            { id: "R_PAG_1", title: "24개의 카프리스 중 24번", yt: "https://youtu.be/Egu1AwLiDSE?si=h9Ji5yrMEpqIuO0G" },
+            { id: "R_PAG_2", title: "바이올린 소나타 6번", yt: "https://youtu.be/CstQTo_mWGg?si=iL4AIyncorkJVqY5" },
+            { id: "R_PAG_3", title: "라 캄파넬라 (바이올린)", yt: "https://youtu.be/CsKZmUcQOzg?si=lKdIcma5KDXgG5Eo" }
+          ]
+        },
+        {
+          name: "리스트",
+          songs: [
+            { id: "R_LIS_1", title: "헝가리 광시곡 2번", yt: "https://youtu.be/5nxYWgdbhXI?si=tK_A40hjvg4hj_w5" },
+            { id: "R_LIS_2", title: "위로 3번", yt: "https://youtu.be/tSqGEmbzAJo?si=M3Loq9brML4U0VgA" },
+            { id: "R_LIS_3", title: "사랑의 꿈 3번", yt: "https://youtu.be/g6IHZOS—bY?si=xyhTVIaWJgje1wTb" },
+            { id: "R_LIS_4", title: "라 캄파넬라 (피아노)", yt: "https://youtu.be/gCFtNKPlleI?si=in2rO9Ww-quWNoCx" },
+            { id: "R_LIS_5", title: "교향시 3번 '전주곡'", yt: "https://youtu.be/x6HK28ndT4Q?si=b_CC5aNQ9FVH5DMN" }
+          ]
+        },
+        {
+          name: "베버",
+          songs: [
+            { id: "R_WEB_1", title: "마탄의 사수 서곡", yt: "https://youtu.be/QMSteKA1a_s?si=Z_L2FYcfjudKGeNX" }
+          ]
+        },
+        {
+          name: "구노",
+          songs: [
+            { id: "R_GOU_1", title: "파우스트 중 '보석의 노래'", yt: "https://youtu.be/Ji6l72pVIe8?si=bNRrrm9VOVWZta9s" }
+          ]
+        },
+        {
+          name: "베를리오즈",
+          songs: [
+            { id: "R_BER_1", title: "환상교향곡 1~5악장", yt: "https://youtu.be/yDycThjJ8ZA?si=QZqTAxTKC3OjZ2ai" }
+          ]
+        },
+        {
+          name: "비제",
+          songs: [
+            { id: "R_BIZ_1", title: "카르멘 서곡", yt: "https://youtu.be/PQI5LtRtrb0?si=HzH2IH_V95xDlvk1" },
+            { id: "R_BIZ_2", title: "카르멘 중 '투우사의 노래'", yt: "https://youtu.be/smcUJMdjAUk?si=V26G6Xg3bvg1icyb" },
+            { id: "R_BIZ_3", title: "카르멘 중 '하바네라'", yt: "https://youtu.be/BXqMAe4H8Pw?si=XDiCW2NGKAREu_QN" },
+            { id: "R_BIZ_4", title: "아를의 여인 제2모음곡 중 '미뉴엣'", yt: "https://youtu.be/FOQoAxHU6lw?si=oy7EfOyfOHBH1oZ5" }
+          ]
+        },
+        {
+          name: "생상스",
+          songs: [
+            { id: "R_SAI_1", title: "죽음의 무도", yt: "https://youtu.be/ZDWMoJz8OYU?si=ETZo0FPxo4aVIbLj" },
+            { id: "R_SAI_2", title: "동물의 사육제", yt: "https://youtu.be/4RuC5UhV1eA?si=GCf0cuKAbbxbbsR4" }
+          ]
+        },
+        {
+          name: "요한 슈트라우스",
+          songs: [
+            { id: "R_STR_1", title: "라데츠키 행진곡", yt: "https://youtu.be/xhEGMSOIptw?si=_9VcuCGGY36LfF_E" }
+          ]
+        },
+        {
+          name: "멘델스존",
+          songs: [
+            { id: "R_MEN_1", title: "바이올린 협주곡 Op.64", yt: "https://youtu.be/kna2fEWyGTU?si=pKWW4EzJW_UrKoRn" },
+            { id: "R_MEN_2", title: "한여름 밤의 꿈 Op.61 '결혼행진곡'", yt: "https://youtu.be/NVdjdKb-HAM?si=-peLnLGNQi0ZUluQ" },
+            { id: "R_MEN_3", title: "핑갈의 동굴", yt: "https://youtu.be/ILVdFAlkeF4?si=UFLFJwC69cTTKYzO" }
+          ]
+        },
+        {
+          name: "라흐마니노프",
+          songs: [
+            { id: "R_RAC_1", title: "피아노 협주곡 2번", yt: "https://youtu.be/9FoNa4l7Trc?si=6P3rPT-fm4gkEjvS" },
+            { id: "R_RAC_2", title: "피아노 협주곡 3번", yt: "https://youtu.be/IY-Ck6D5cP0?si=DxJyxiMfdcNndOx9" },
+            { id: "R_RAC_3", title: "파가니니 주제에 의한 광시곡", yt: "https://youtu.be/oasgLMYFgN0?si=OEi_vvsJmecoVTvM" },
+            { id: "R_RAC_4", title: "두 대의 피아노를 위한 모음곡 2번 왈츠", yt: "https://youtu.be/G1PrxeJt-4g?si=hWe-4b6q9MdQINtd" },
+            { id: "R_RAC_5", title: "악흥의 순간", yt: "https://youtu.be/gimUloBtVRo?si=izqlTcIVkmYnxKF4" }
+          ]
+        },
+        {
+          name: "말러",
+          songs: [
+            { id: "R_MAH_1", title: "교향곡 1번 '거인' 중 4악장", yt: "https://youtu.be/ou5OfU8XRaI?si=zlHue4t7zzfoRT9d" },
+            { id: "R_MAH_2", title: "교향곡 2번 중 5악장", yt: "https://youtu.be/vADnFC0M4KQ?si=o8h6PFP6mYOppJzv" },
+            { id: "R_MAH_3", title: "방황하는 젊은이의 노래", yt: "https://youtu.be/7B-M70O0mfw?si=ZlljOf4NqMCcmGdZ" },
+            { id: "R_MAH_4", title: "교향곡 8번 중 '피날레'", yt: "https://youtu.be/fsgDxiSpckM?si=5w5S40H29k9Fcjhf" }
+          ]
+        },
+        {
+          name: "들리브",
+          songs: [
+            { id: "R_DEL_1", title: "라크메 중 '종의 노래'", yt: "https://youtu.be/5LGxK5xhrp4?si=6tnkWcuChMKW-kN2" },
+            { id: "R_DEL_2", title: "라크메 중 '꽃의 이중창'", yt: "https://youtu.be/C1ZL5AxmK_A?si=E_7WkgIwU4tBzCHn" }
+          ]
+        },
+        {
+          name: "푸치니",
+          songs: [
+            { id: "R_PUC_1", title: "잔니 스키키 중 '오 나의 사랑하는 아버지'", yt: "https://youtu.be/Oo1uK5dne8Q?si=WVxn9qpKyJd8izq6" },
+            { id: "R_PUC_2", title: "토스카 중 '별은 빛나건만'", yt: "https://youtu.be/HUUIVh3O9zs?si=-QCOaV0wpQVsk7z4" },
+            { id: "R_PUC_3", title: "라 보엠 중 '내 이름은 미미'", yt: "https://youtu.be/-DB1McC9tGg?si=9QXc5pyH4-AfzwHj" }
+          ]
+        },
+        {
+          name: "도니제티",
+          songs: [
+            { id: "R_DON_1", title: "사랑의 묘약 중 '남몰래 흘리는 눈물'", yt: "https://youtu.be/46quraxFfwQ?si=0c-K07hv-6ytZkUp" },
+            { id: "R_DON_2", title: "람메르무어의 루치아 중 '광란의 아리아'", yt: "https://youtu.be/am0_ag-Wb74?si=P7zxzUtsJOIt22uO" },
+            { id: "R_DON_3", title: "람메르무어의 루치아 중 '부드러운 속삭임'", yt: "https://youtu.be/Z9TCn-SBNOI?si=9Ce6-GuoPWfmBPpB" }
+          ]
+        }
+      ]
+    },
+    {
+      period: "민족주의 (Nationalism)",
+      composers: [
+        {
+          name: "그리그",
+          songs: [
+            { id: "N_GRI_1", title: "페르귄트 모음곡 중 '아침의 기분'", yt: "https://youtu.be/g2-a63dCPT0?si=8M-RKWC5b96S3iNO" },
+            { id: "N_GRI_2", title: "페르귄트 모음곡 중 '아니트라의 춤'", yt: "https://youtu.be/UG7GCXWBzAk?si=rFuWApblsQWYFz1z" },
+            { id: "N_GRI_3", title: "페르귄트 모음곡 중 '솔베이지의 노래'", yt: "https://youtu.be/V88NygjeJEU?si=3PcBkz4Jw0WK2AaG" },
+            { id: "N_GRI_4", title: "피아노 협주곡 Op.16", yt: "https://youtu.be/ZhlMcPpw0BU?si=GVUHgLt5Rj9J-mq1" }
+          ]
+        },
+        {
+          name: "글린카",
+          songs: [
+            { id: "N_GLI_1", title: "루슬란과 류드밀라 서곡", yt: "https://youtu.be/VBapFfSpgJ8?si=z9M7uREwHJE6NeMy" }
+          ]
+        },
+        {
+          name: "드보르자크",
+          songs: [
+            { id: "N_DVO_1", title: "루살카 중 '달의 노래'", yt: "https://youtu.be/mPT77-I2xF4?si=V3zSA_6WMcAUX7FC" },
+            { id: "N_DVO_2", title: "유모레스크", yt: "https://youtu.be/2B9kZ2jguwk?si=dy1cRQc2kHejSleW" },
+            { id: "N_DVO_3", title: "피아노 트리오 '둠키'", yt: "https://youtu.be/pJ7BBb9jSaY?si=4rRN2OfyRj_kRwo7" },
+            { id: "N_DVO_4", title: "슬라브 무곡 2번", yt: "https://youtu.be/YlL9CIf2Oww?si=fd-f6AywZrUotoli" },
+            { id: "N_DVO_5", title: "슬라브 무곡 8번", yt: "https://youtu.be/xm7-i91Qq5o?si=uYpnBXeWA3vsRaS0" },
+            { id: "N_DVO_6", title: "현을 위한 세레나데 Op.22 2악장", yt: "https://youtu.be/aqWALcq_EUQ?si=N2meI-mtgVNaFoTo" },
+            { id: "N_DVO_7", title: "현악 4중주 '아메리카'", yt: "https://youtu.be/RKMGarJeH-4?si=chQ9Qk8NUD5dpaMo" },
+            { id: "N_DVO_8", title: "교향곡 8번 4악장", yt: "https://youtu.be/1Fgbz50VF5E?si=GH3fSmDzqWEjOYa2" }
+          ]
+        },
+        {
+          name: "림스키 코르사코프",
+          songs: [
+            { id: "N_RIM_1", title: "세헤라자데 3악장 '젊은 왕자와 젊은 공주 이야기'", yt: "https://youtu.be/Htyi0UqSjAk?si=Nkqj2RNqJrX3-sA5" },
+            { id: "N_RIM_2", title: "사드코 중 '인도의 노래'", yt: "https://youtu.be/YBpN9-XOIqQ?si=wgJDCR2HoQ-Uf9ia" },
+            { id: "N_RIM_3", title: "안타르 1악장", yt: "https://youtu.be/bAyaYnEqej0?si=JOTae_T5m_MT6sdN" }
+          ]
+        },
+        {
+          name: "무소륵스키",
+          songs: [
+            { id: "N_MUS_1", title: "전람회의 그림", yt: "https://youtu.be/CNbs9MCKjSI?si=4IxKGAgP0Hpy5vUa" },
+            { id: "N_MUS_2", title: "보리스 고두노프 중 '대관식'", yt: "https://youtu.be/2RGzcPfLcks?si=yOfQNU36AvaCx_dF" },
+            { id: "N_MUS_3", title: "민둥산에서의 하룻밤", yt: "https://youtu.be/S6DjlqiFeRU?si=Caaz2NSnACjbCTmG" }
+          ]
+        },
+        {
+          name: "발라키레프",
+          songs: [
+            { id: "N_BAL_1", title: "이슬라메이 동양 환상곡", yt: "https://youtu.be/jVVd-VM469Q?si=9d1pBTEFLdLr35SR" }
+          ]
+        },
+        {
+          name: "보로딘",
+          songs: [
+            { id: "N_BOR_1", title: "이고르 공 중 '폴로베츠인의 춤'", yt: "https://youtu.be/wiexn6O9To4?si=xliu5HYs9zBghoX1" },
+            { id: "N_BOR_2", title: "현악 4중주 2번", yt: "https://youtu.be/vHCUhdwhURU?si=vdRQEHiTAuHzxbxH" },
+            { id: "N_BOR_3", title: "중앙아시아의 초원에서", yt: "https://youtu.be/vHCUhdwhURU?si=vdRQEHiTAuHzxbxH" }
+          ]
+        },
+        {
+          name: "스메타나",
+          songs: [
+            { id: "N_SME_1", title: "나의 조국 중 '몰다우'", yt: "https://youtu.be/svJgvB2BSAo?si=28juoOVRoPPoYc8q" }
+          ]
+        },
+        {
+          name: "시벨리우스",
+          songs: [
+            { id: "N_SIB_1", title: "바이올린 협주곡 1악장", yt: "https://youtu.be/MTvRjw8yFJA?si=yPzXmsnwQ0RqjZte" },
+            { id: "N_SIB_2", title: "타피올라", yt: "https://youtu.be/gkX-Uc0e3TQ?si=11kINKbL4QQF8AlW" },
+            { id: "N_SIB_3", title: "투오넬라의 백조", yt: "https://youtu.be/Wf2JVJ1v6xk?si=5bFDHCw0Snvo6A8O" }
+          ]
+        }
+      ]
+    },
+    {
+      period: "근현대 (20th Century & Contemporary)",
+      composers: [
+        {
+          name: "드뷔시",
+          songs: [
+            { id: "M_DEB_1", title: "목신의 오후 전주곡", yt: "https://youtu.be/r0bI3-_aWqU?si=Y56P7lZM0iMmgJHj" },
+            { id: "M_DEB_2", title: "기쁨의 섬", yt: "https://youtu.be/ZQSmhinXkDg?si=TENi-1b5_Hg-YJzO" },
+            { id: "M_DEB_3", title: "아라베스크 1번", yt: "https://youtu.be/JCTQTp1PdnA?si=Qp_JFErPeSWPcaGv" },
+            { id: "M_DEB_4", title: "바다", yt: "https://youtu.be/Ap81_UG3RWM?si=wya7iUdf2-JZv-Dt" },
+            { id: "M_DEB_5", title: "꿈", yt: "https://youtu.be/ouYT5OEPfRI?si=kHkpA9eY0R2uYLBI" },
+            { id: "M_DEB_6", title: "베르가마스크 모음곡 중 '미뉴에트'", yt: "https://youtu.be/XOT03W7lnaM?si=Qs_sC2PTVKUw3LKF" }
+          ]
+        },
+        {
+          name: "라벨",
+          songs: [
+            { id: "M_RAV_1", title: "물의 유희", yt: "https://youtu.be/zZpO_7GQDts?si=ozJiVfReArNH9U9X" },
+            { id: "M_RAV_2", title: "볼레로", yt: "https://youtu.be/d2wZNWzCsMk?si=0a76Qh79MCKdhWfH" },
+            { id: "M_RAV_3", title: "밤의 가스파르 중 '옹딘'", yt: "https://youtu.be/r4BcZ2LpntM?si=9aR3uDx0fcDENGD4" },
+            { id: "M_RAV_4", title: "쿠프랭의 무덤", yt: "https://youtu.be/kB78ijtMdYI?si=7Ur2A17puZQVT31s" },
+            { id: "M_RAV_5", title: "죽은 왕녀를 위한 파반느", yt: "https://youtu.be/UIXe7H52UkA?si=z7_tmOwwC1ku73Pr" },
+            { id: "M_RAV_6", title: "라 발스", yt: "https://youtu.be/83HanUxO-0w?si=ClTpYN_oz0WgvNWQ" }
+          ]
+        },
+        {
+          name: "리하르트 슈트라우스",
+          songs: [
+            { id: "M_RST_1", title: "짜라투스트라는 이렇게 말했다", yt: "https://youtu.be/GfwAPg4rQQE?si=56cDkUmaiRc0r-Ol" },
+            { id: "M_RST_2", title: "살로메", yt: "https://youtu.be/0CnRyTytiQg?si=z1VOrqPLqHiW5GKl" }
+          ]
+        },
+        {
+          name: "쇤베르크",
+          songs: [
+            { id: "M_SCH_1", title: "세 개의 피아노 소품", yt: "https://youtu.be/VeTFxbsVGrI?si=48l7Cj9IJJyMrVJi" },
+            { id: "M_SCH_2", title: "정화된 밤", yt: "https://youtu.be/tyycxwrtPo4?si=w29BzBgXyhFEjXwZ" }
+          ]
+        },
+        {
+          name: "에릭 사티",
+          songs: [
+            { id: "M_SAT_1", title: "짐노페디 1번", yt: "https://youtu.be/cic1RNHXa-k?si=y5VoHHmipdDM89BA" },
+            { id: "M_SAT_2", title: "당신을 원해요 (Je te veux)", yt: "https://youtu.be/LjoSkx-vDX8?si=OCZvvJ8RqAUbDy7Z" }
+          ]
+        },
+        {
+          name: "쇼스타코비치",
+          songs: [
+            { id: "M_SHO_1", title: "재즈 모음곡 중 '왈츠 2번'", yt: "https://youtu.be/4VLOOVJQMNQ?si=U85ZNt0UqqvlCV82" },
+            { id: "M_SHO_2", title: "교향곡 5번 4악장", yt: "https://youtu.be/Sp9Oy1_2Ofs?si=YDgIMCu_RLhwVr8D" },
+            { id: "M_SHO_3", title: "현악 4중주 8번", yt: "https://youtu.be/Q06nU1UmwBk?si=v6wgaUEhKx7sQqIk" },
+            { id: "M_SHO_4", title: "바이올린 협주곡 1번 4악장", yt: "https://youtu.be/FQZcEliKDcg?si=kAz6S2IG7ItX7qQC" },
+            { id: "M_SHO_5", title: "교향곡 7번 '레닌그라드' 4악장", yt: "https://youtu.be/TYXoZEf_AQM?si=EQkxayIB5ZmsVLMz" }
+          ]
+        },
+        {
+          name: "스트라빈스키",
+          songs: [
+            { id: "M_STR_1", title: "요정의 입맞춤", yt: "https://youtu.be/3lYFJWDlyPU?si=LTwPIy7ToTP7WyqL" },
+            { id: "M_STR_2", title: "불새", yt: "https://youtu.be/3wVtoBpA1fs?si=2-cmnoKAalikJDQY" },
+            { id: "M_STR_3", title: "풀치넬라", yt: "https://youtu.be/76BEp6TjZ5c?si=n2U5VyFWnCRhieRf" },
+            { id: "M_STR_4", title: "페트루슈카 1악장 '러시아의 춤'", yt: "https://youtu.be/uptGl1o76JY?si=Xu1hThSdFtUthGU0" },
+            { id: "M_STR_5", title: "병사 이야기", yt: "https://youtu.be/XcMLk1yVOyM?si=9y0nMESc5Yx5sX5r" }
+          ]
+        },
+        {
+          name: "알반 베르크",
+          songs: [
+            { id: "M_BER_1", title: "바이올린 협주곡", yt: "https://youtu.be/1Qd9t18ene8?si=LCPEPLw767qhZ8B3" }
+          ]
+        },
+        {
+          name: "엘가",
+          songs: [
+            { id: "M_ELG_1", title: "위풍당당 행진곡", yt: "https://youtu.be/V6c0zwVv9Tg?si=H4A6eUc-0riyIe-L" },
+            { id: "M_ELG_2", title: "사랑의 인사", yt: "https://youtu.be/SXLOF-z5Zlk?si=N83Gvnc0RiiqohgC" },
+            { id: "M_ELG_3", title: "첼로 협주곡 e단조 Op.85", yt: "https://youtu.be/Q1TmBmPsTV4?si=ZxU71TaTuPcnTf1u" },
+            { id: "M_ELG_4", title: "현을 위한 세레나데 Op.20 2악장", yt: "https://youtu.be/KedDGf8EhE8?si=kEIkBc2D-n32Lzn3" }
+          ]
+        },
+        {
+          name: "존 케이지",
+          songs: [
+            { id: "M_CAG_1", title: "풍경 속에서", yt: "https://youtu.be/hhbpbicyuPo?si=2JJgyK0b9DU6jdQS" }
+          ]
+        },
+        {
+          name: "칼 오르프",
+          songs: [
+            { id: "M_ORP_1", title: "카르미나 부라나 중 '운명의 여신이여'", yt: "https://youtu.be/lsPyQ_vEmAw?si=bN2NW6dxDTG1iYdX" }
+          ]
+        },
+        {
+          name: "프로코피예프",
+          songs: [
+            { id: "M_PRO_1", title: "로미오와 줄리엣", yt: "https://youtu.be/CmxlgMECFYA?si=bljpuOxJlXEubDZm" },
+            { id: "M_PRO_2", title: "피터와 늑대", yt: "https://youtu.be/HDyLLJFZ3M4?si=giMNKUOoG14xAnY5" }
+          ]
+        },
+        {
+          name: "조지 거슈윈",
+          songs: [
+            { id: "M_GERSH_1", title: "랩소디 인 블루", yt: "https://youtu.be/h9sWrSFjUPs?si=6trHRy9zVrYMnWtq" }
+          ]
+        },
+        {
+          name: "힌데미트",
+          songs: [
+            { id: "M_HIN_1", title: "화가 마티스 중 '천사의 합주'", yt: "https://youtu.be/QZL17OqL2C4?si=LnLhPimeGHjCCUzI" }
+          ]
+        },
+        {
+          name: "메시앙",
+          songs: [
+            { id: "M_MES_1", title: "새의 카탈로그", yt: "https://youtu.be/biJCU8jK3x4?si=CuSmpaXILJzS2ptS" }
+          ]
+        },
+        {
+          name: "벤저민 브리튼",
+          songs: [
+            { id: "M_BRI_1", title: "청소년을 위한 관현악 입문", yt: "https://youtu.be/flYN-mCeknw?si=MLXPKt7LdvZKCDt2" }
+          ]
+        },
+        {
+          name: "슈톡하우젠",
+          songs: [
+            { id: "M_STO_1", title: "소년의 노래", yt: "https://youtu.be/s7HD-95knVQ?si=KF_Ya-eS3gY4CMcT" }
+          ]
+        },
+        {
+          name: "필립 글래스",
+          songs: [
+            { id: "M_GLA_1", title: "미친 질주 (Mad Rush)", yt: "https://youtu.be/8Q0G0-9E5SE?si=5zx-1dAiQtkq0-Jl" }
+          ]
+        },
+        {
+          name: "홀스트",
+          songs: [
+            { id: "M_HOL_1", title: "관현악 모음곡 행성 중 '목성'", yt: "https://youtu.be/kD7imHwIuHk?si=C37NUP52mpEDJnyh" }
+          ]
+        },
+        {
+          name: "크라이슬러",
+          songs: [
+            { id: "M_KRE_1", title: "사랑의 기쁨", yt: "https://youtu.be/jV9SoGaNP1M?si=Cp6aUpwnJLvAgJNs" }
+          ]
+        }
+      ]
+    }
+  ];
+
+  // 1. 학급 (1~10반) 및 번호 (1~30번) 옵션 생성
+  const selClass = document.getElementById("selClass");
+  const filterClass = document.getElementById("filterClass");
+  for (let c = 1; c <= 10; c++) {
+    selClass.add(new Option(`${c}반`, c));
+    filterClass.add(new Option(`${c}반 현황`, c));
+  }
+
+  const selNumber = document.getElementById("selNumber");
+  for (let n = 1; n <= 30; n++) {
+    selNumber.add(new Option(`${n}번`, n));
+  }
+
+  // 2. 곡 목록 렌더링
+  const musicListContainer = document.getElementById("musicListContainer");
+  fullMusicData.forEach((section) => {
+    // 시대 헤더
+    const pTitle = document.createElement("div");
+    pTitle.className = "period-title";
+    pTitle.innerText = `📂 ${section.period}`;
+    musicListContainer.appendChild(pTitle);
+
+    section.composers.forEach((comp) => {
+      // 작곡가 뱃지
+      const compBadge = document.createElement("div");
+      compBadge.className = "composer-badge";
+      compBadge.innerHTML = `👤 <strong>${comp.name}</strong>`;
+      musicListContainer.appendChild(compBadge);
+
+      const songList = document.createElement("div");
+      songList.className = "song-list";
+
+      comp.songs.forEach((song) => {
+        const item = document.createElement("div");
+        item.className = "song-item";
+        
+        const noteHtml = song.note ? `<span class="song-extra">${song.note}</span>` : "";
+
+        item.innerHTML = `
+          <label class="song-select-label">
+            <input type="radio" name="selectedSong" value="${song.id}" 
+                   data-period="${section.period}" 
+                   data-composer="${comp.name}" 
+                   data-title="${song.title}">
+            <div>
+              <span class="song-title">${song.title}</span>
+              ${noteHtml}
+            </div>
+          </label>
+          <a href="${song.yt}" target="_blank" class="yt-btn">▶ 감상하기</a>
+        `;
+        songList.appendChild(item);
+      });
+      musicListContainer.appendChild(songList);
+    });
+  });
+
+  // 3. 로컬 저장소 함수
+  function getSubmissions() {
+    return JSON.parse(localStorage.getItem("musicProjectSubmissions_2026") || "[]");
+  }
+
+  // 4. 제출 및 중복 방지 로직
+  function submitSelection() {
+    const classNum = selClass.value;
+    const studentNum = selNumber.value;
+    const studentName = document.getElementById("inpName").value.trim();
+    const groupName = document.getElementById("inpGroup").value.trim() || "-";
+    const selectedRadio = document.querySelector('input[name="selectedSong"]:checked');
+
+    if (!studentName) {
+      alert("학생 이름을 입력해주세요.");
+      return;
+    }
+    if (!selectedRadio) {
+      alert("탐구할 곡을 1개 선택해주세요.");
+      return;
+    }
+
+    const songId = selectedRadio.value;
+    const songPeriod = selectedRadio.dataset.period;
+    const songComposer = selectedRadio.dataset.composer;
+    const songTitle = selectedRadio.dataset.title;
+
+    const currentList = getSubmissions();
+
+    // ★ [반별 중복 차단] 같은 반에서 이미 이 곡을 골랐는지 검사
+    const duplicate = currentList.find(s => s.classNum === classNum && s.songId === songId);
+    if (duplicate) {
+      alert(`⚠️ [선택 불가 - 중복 곡]\n\n${classNum}반에서는 이미 [${songComposer} - ${songTitle}] 곡을 다른 모둠(${duplicate.studentNum}번 ${duplicate.studentName})이 선점했습니다!\n다른 멋진 곡을 골라보세요.`);
+      return;
+    }
+
+    // 동일 학생이 다시 제출하는 경우 확인 후 덮어쓰기
+    const existIndex = currentList.findIndex(s => s.classNum === classNum && s.studentNum === studentNum);
+    if (existIndex > -1) {
+      const reConfirm = confirm(`${classNum}반 ${studentNum}번 학생의 기존 선택곡이 있습니다.\n[${songTitle}] 곡으로 변경하시겠습니까?`);
+      if (!reConfirm) return;
+      currentList.splice(existIndex, 1);
+    }
+
+    const now = new Date();
+    const timestamp = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+    currentList.push({
+      timestamp,
+      classNum,
+      studentNum,
+      studentName,
+      groupName,
+      songId,
+      period: songPeriod,
+      composer: songComposer,
+      title: songTitle
+    });
+
+    localStorage.setItem("musicProjectSubmissions_2026", JSON.stringify(currentList));
+    alert(`🎉 [${classNum}반 ${studentNum}번 ${studentName}] 학생의 선택곡으로\n[${songComposer} - ${songTitle}]이(가) 성공적으로 확정되었습니다!`);
+
+    // 입력 폼 초기화
+    document.getElementById("inpName").value = "";
+    document.getElementById("inpGroup").value = "";
+    selectedRadio.checked = false;
+    renderTable();
+  }
+
+  // 5. 교사용 표 렌더링
+  function renderTable() {
+    const list = getSubmissions();
+    const filter = filterClass.value;
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+
+    const filtered = filter === "ALL" ? list : list.filter(item => item.classNum === filter);
+
+    // 반, 번호 순으로 깔끔하게 정렬
+    filtered.sort((a, b) => Number(a.classNum) - Number(b.classNum) || Number(a.studentNum) - Number(b.studentNum));
+
+    filtered.forEach(item => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${item.timestamp}</td>
+        <td><strong>${item.classNum}반</strong></td>
+        <td>${item.studentNum}번</td>
+        <td>${item.studentName}</td>
+        <td>${item.groupName}</td>
+        <td>${item.period}</td>
+        <td>${item.composer}</td>
+        <td><strong>${item.title}</strong></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // 6. 엑셀(XLSX) 저장 기능
+  function exportToExcel() {
+    const list = getSubmissions();
+    if (list.length === 0) {
+      alert("다운로드할 선택 데이터가 없습니다.");
+      return;
+    }
+
+    const excelData = list.map(item => ({
+      "제출일시": item.timestamp,
+      "학급": `${item.classNum}반`,
+      "번호": `${item.studentNum}번`,
+      "이름": item.studentName,
+      "모둠": item.groupName,
+      "음악사 시대": item.period,
+      "작곡가": item.composer,
+      "선택곡": item.title
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(excelData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "선정현황");
+
+    const today = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(workbook, `음악감상_시대별선택곡_현황_${today}.xlsx`);
+  }
+
+  // 7. 데이터 초기화
+  function clearData() {
+    if (confirm("정말로 모든 선택 데이터를 영구 초기화하시겠습니까? (삭제 시 복구 불가)")) {
+      localStorage.removeItem("musicProjectSubmissions_2026");
+      renderTable();
+    }
+  }
+
+  window.onload = renderTable;
+</script>
+
+</body>
+</html>
