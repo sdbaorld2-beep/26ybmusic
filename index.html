@@ -147,6 +147,47 @@
     .btn-tbl-edit { padding: 3px 8px; font-size: 0.75rem; background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; border-radius: 4px; cursor: pointer; font-weight: 700; margin-right: 4px; }
     .btn-tbl-del { padding: 3px 8px; font-size: 0.75rem; background: #fee2e2; color: #ef4444; border: 1px solid #fecaca; border-radius: 4px; cursor: pointer; font-weight: 700; }
 
+    /* ① 시작 화면: 반·번호 고르기 */
+    .entry-card { border: 2px solid var(--primary-border); }
+    .entry-step-title { font-size: 1rem; font-weight: 800; color: #1e1b4b; margin-bottom: 10px; }
+    .entry-step-title .step-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 0.8rem; margin-right: 6px; }
+    .entry-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+    .entry-grid.num { grid-template-columns: repeat(6, 1fr); }
+    .btn-entry { padding: 14px 4px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; font-size: 1rem; font-weight: 800; color: #334155; cursor: pointer; transition: all 0.12s; }
+    .btn-entry:hover { border-color: var(--primary); }
+    .btn-entry.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(88, 86, 214, 0.25); }
+    .entry-confirm { text-align: center; padding: 16px 10px 6px; border-top: 1px dashed var(--border); }
+    .entry-confirm-id { display: inline-block; font-size: 1.8rem; font-weight: 900; color: #9a3412; background: #fff7ed; border: 2px solid #fb923c; border-radius: 12px; padding: 8px 22px; margin: 6px 0 10px; }
+    .entry-confirm p { font-size: 0.95rem; font-weight: 700; color: #334155; margin-bottom: 12px; }
+    .btn-entry-go { padding: 12px 20px; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer; }
+    .btn-entry-back { padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; background: #f1f5f9; color: #475569; font-size: 0.92rem; font-weight: 700; cursor: pointer; margin-left: 6px; }
+
+    /* ② 눈에 띄는 내 학번 표시 */
+    .id-card { background: #fff7ed; border: 2px solid #fb923c; }
+    .id-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .id-label { font-size: 0.8rem; font-weight: 700; color: #9a3412; }
+    .id-text { font-size: 1.45rem; font-weight: 900; color: #7c2d12; letter-spacing: -0.01em; }
+    .btn-change-id { background: #fff; border: 1.5px solid #fb923c; color: #9a3412; font-size: 0.8rem; font-weight: 800; padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+    .btn-change-id:hover { background: #ffedd5; }
+
+    /* ③ 선택 완료 화면 */
+    .done-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9500; justify-content: center; align-items: center; padding: 20px; }
+    .done-overlay.show { display: flex; }
+    .done-box { background: #fff; border-radius: 18px; padding: 26px 22px 20px; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+    .done-emoji { font-size: 2.6rem; }
+    .done-title { font-size: 1.25rem; font-weight: 900; color: #0f172a; margin: 4px 0 12px; }
+    .done-id { display: inline-block; font-size: 1.9rem; font-weight: 900; color: #9a3412; background: #fff7ed; border: 2px solid #fb923c; border-radius: 12px; padding: 6px 22px; margin-bottom: 12px; }
+    .done-song { font-size: 1rem; font-weight: 800; color: #2e288a; background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; word-break: keep-all; }
+    .done-note { font-size: 0.82rem; color: var(--text-sub); margin-bottom: 16px; line-height: 1.5; word-break: keep-all; }
+    .btn-done-ok { width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer; }
+
+    /* 반별 마감 버튼 */
+    .class-lock-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+    .btn-class-lock { padding: 9px 4px; border-radius: 8px; border: none; font-size: 0.82rem; font-weight: 800; cursor: pointer; transition: all 0.15s; }
+    .btn-class-lock.open { background: #d1fae5; color: #065f46; }
+    .btn-class-lock.closed { background: #fee2e2; color: #b91c1c; }
+    .btn-class-lock:hover { filter: brightness(0.95); }
+
     .qr-container { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; background: white; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; }
     #qrcode { padding: 10px; background: white; border-radius: 8px; border: 1px solid #e2e8f0; }
   </style>
@@ -155,6 +196,18 @@
 
 <div id="actionLoading" class="action-loading">
   <div class="action-loading-box" id="actionLoadingText">⏳ 처리 중입니다...</div>
+</div>
+
+<!-- 곡 선택 완료 화면 -->
+<div id="doneModal" class="done-overlay">
+  <div class="done-box">
+    <div class="done-emoji">🎉</div>
+    <div class="done-title">곡 선택 완료!</div>
+    <div class="done-id" id="doneId"></div>
+    <div class="done-song" id="doneSong"></div>
+    <p class="done-note">위의 <strong>반과 번호가 내 것이 맞는지</strong> 꼭 확인하세요.<br />틀렸다면 [선택 취소]를 누른 뒤 반·번호를 바꿔 다시 골라 주세요.</p>
+    <button type="button" class="btn-done-ok" onclick="closeDoneModal()">확인</button>
+  </div>
 </div>
 
 <div class="container">
@@ -170,20 +223,39 @@
 
   <header>
     <h1>🎼 클래식 감상평 곡 선택</h1>
-    <p>시대 탭을 누른 후 <strong>[▶ 감상]</strong>으로 들어보고, 원하는 곡을 <strong>[선택]</strong>하세요.</p>
+    <p>먼저 <strong>반과 번호</strong>를 고른 뒤, 시대 탭에서 <strong>[▶ 감상]</strong>으로 들어보고 원하는 곡을 <strong>[선택]</strong>하세요.</p>
   </header>
 
-  <!-- 1. 학생 정보 -->
-  <div class="card">
-    <div class="student-bar">
-      <div class="form-group">
-        <label for="selClass">학급 (반)</label>
-        <select id="selClass" onchange="onStudentOrClassChange()"></select>
+  <!-- (화면에는 안 보이는 반·번호 저장 칸) -->
+  <select id="selClass" style="display:none;"></select>
+  <select id="selNumber" style="display:none;"></select>
+
+  <!-- 1-A. 시작 화면: 반·번호 먼저 고르기 -->
+  <div class="card entry-card" id="entryCard">
+    <div class="entry-step-title"><span class="step-num">1</span>우리 반을 눌러 주세요</div>
+    <div class="entry-grid" id="entryClassGrid"></div>
+
+    <div id="entryNumberArea" style="display:none;">
+      <div class="entry-step-title"><span class="step-num">2</span>내 번호를 눌러 주세요</div>
+      <div class="entry-grid num" id="entryNumberGrid"></div>
+    </div>
+
+    <div id="entryConfirmArea" class="entry-confirm" style="display:none;">
+      <div class="entry-confirm-id" id="entryConfirmId"></div>
+      <p>내 반과 번호가 맞나요?</p>
+      <button type="button" class="btn-entry-go" onclick="enterSongSelect()">✅ 맞아요, 곡 고르러 가기</button>
+      <button type="button" class="btn-entry-back" onclick="resetEntry()">다시 고르기</button>
+    </div>
+  </div>
+
+  <!-- 1-B. 곡 고르는 동안 계속 보이는 내 학번 -->
+  <div class="card id-card" id="idCard" style="display:none;">
+    <div class="id-row">
+      <div>
+        <div class="id-label">🙋 지금 곡을 고르는 학생</div>
+        <div class="id-text" id="idText"></div>
       </div>
-      <div class="form-group">
-        <label for="selNumber">번호</label>
-        <select id="selNumber" onchange="onStudentOrClassChange()"></select>
-      </div>
+      <button type="button" class="btn-change-id" onclick="resetEntry()">반·번호 바꾸기</button>
     </div>
     <div id="statusBanner" class="status-banner">
       <span class="status-text" id="statusText"></span>
@@ -191,8 +263,8 @@
     </div>
   </div>
 
-  <!-- 2. 가로 탭 바 + 곡 목록 -->
-  <div class="card">
+  <!-- 2. 가로 탭 바 + 곡 목록 (반·번호를 고른 뒤에만 보임) -->
+  <div class="card" id="songCard" style="display:none;">
     <div class="tab-bar" id="tabBar"></div>
     <div id="songContent"></div>
   </div>
@@ -209,15 +281,17 @@
     </div>
 
     <div class="admin-modal-body">
-      <!-- 0. 학생 선택 전체 마감 컨트롤 바 -->
-      <div class="lock-control-bar">
-        <div>
-          <strong style="font-size: 0.95rem; color: #1e293b;">학생 선택/수정 마감 스위치</strong>
-          <p style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">마감 시 학생들은 선택/취소가 불가능하며 감상(듣기)만 가능해집니다.</p>
+      <!-- 0. 반별 선택 마감 -->
+      <div class="admin-box">
+        <div class="admin-box-title">
+          <span>⏰ 반별 선택 마감</span>
+          <span style="display: flex; gap: 6px;">
+            <button type="button" class="btn-admin-action" style="background:#ef4444;" onclick="setAllClassesClosed(true)">🔒 전체 마감</button>
+            <button type="button" class="btn-admin-action" style="background:#059669;" onclick="setAllClassesClosed(false)">🔓 전체 열기</button>
+          </span>
         </div>
-        <button type="button" id="btnGlobalLockToggle" class="btn-lock-toggle inactive" onclick="toggleGlobalLock()">
-          🔓 현재: 선택 가능 (클릭 시 마감)
-        </button>
+        <p style="font-size: 0.78rem; color: var(--text-sub);">반 버튼을 누를 때마다 <strong>열림 ↔ 마감</strong>이 바뀝니다. 마감된 반 학생들은 선택/취소를 할 수 없고 감상(듣기)만 가능합니다.</p>
+        <div class="class-lock-grid" id="classLockGrid"></div>
       </div>
 
       <!-- 1. 학급별 현황 및 엑셀 다운로드 (교사 직접 수정/삭제 포함) -->
@@ -273,6 +347,34 @@
               </tr>
             </thead>
             <tbody id="lockedTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2-1. 곡 관리: 유튜브 링크 수정 · 곡 삭제 -->
+      <div class="admin-box">
+        <div class="admin-box-title">
+          <span>🎵 곡 관리 (유튜브 링크 수정 · 곡 삭제)</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-sub); margin-bottom: 10px;">영상이 내려간 곡은 새 유튜브 주소로 바꾸고, 필요 없는 곡은 목록에서 삭제할 수 있습니다. 삭제한 곡은 아래 목록에서 언제든 되살릴 수 있습니다.</p>
+        <select id="manageSongSelect" onchange="onManageSongChange()" style="width: 100%; font-size: 0.82rem; padding: 6px 8px; margin-bottom: 8px;"></select>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
+          <input type="text" id="manageYtInput" placeholder="새 유튜브 링크 URL" style="flex: 1; min-width: 200px; font-size: 0.82rem; padding: 6px 8px;" />
+          <button type="button" class="btn-admin-action" style="background:#ef4444;" onclick="testManageLink()">▶ 열어보기</button>
+          <button type="button" class="btn-admin-action" onclick="saveSongLink()">💾 링크 저장</button>
+          <button type="button" class="btn-admin-action" style="background:#64748b;" onclick="hideSelectedSong()">🗑 곡 삭제</button>
+        </div>
+        <div style="font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px;">변경된 곡 목록 (링크 수정 · 삭제됨):</div>
+        <div class="table-box" style="max-height: 160px;">
+          <table>
+            <thead>
+              <tr>
+                <th>곡</th>
+                <th>상태</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody id="songManageTableBody"></tbody>
           </table>
         </div>
       </div>
@@ -654,7 +756,14 @@
   let currentSubmissions = [];
   let lockedSongs = [];
   let customSongs = [];
-  let isGlobalLocked = false;
+  let closedClasses = [];   // 마감된 반 목록 (예: ["1", "3"])
+  let linkOverrides = [];   // 교사가 바꾼 유튜브 링크 [{songId, url}]
+  let hiddenSongs = [];     // 교사가 삭제(숨김)한 곡 ID 목록
+  let adminPw = "";         // 교사 인증 후에만 기억 (새로고침하면 사라짐)
+
+  function isClassClosed(cls) {
+    return closedClasses.includes(String(cls));
+  }
   let activeTabIdx = 0;
   let qrcodeObj = null;
 
@@ -713,12 +822,20 @@
         compGroup.songs.push({ id: String(cs.id), title: cs.title, yt: cs.yt });
       }
     });
+
+    // 교사가 수정한 유튜브 링크 적용
+    const linkMap = {};
+    linkOverrides.forEach(o => { if (o.url) linkMap[String(o.songId)] = o.url; });
+    data.forEach(sec => sec.composers.forEach(comp => comp.songs.forEach(song => {
+      if (linkMap[String(song.id)]) song.yt = linkMap[String(song.id)];
+    })));
     return data;
   }
 
   // ★ 전체 고유 번호 매핑 맵 생성 함수
   function getAllSongsIndexed() {
     const allSongs = [];
+    const hiddenSet = new Set(hiddenSongs.map(String));
     let globalIndex = 1;
     getIntegratedMusicData().forEach(sec => {
       sec.composers.forEach(comp => {
@@ -730,6 +847,7 @@
             composer: comp.name,
             title: song.title,
             yt: song.yt,
+            hidden: hiddenSet.has(String(song.id)),
             fullText: `[${sec.period}] ${comp.name} - ${song.title}`
           });
         });
@@ -778,8 +896,11 @@
       songNumMap[s.id] = s.num;
     });
 
+    const classClosed = isClassClosed(cls);
+    const hiddenSet = new Set(hiddenSongs.map(String));
     const globalLockBanner = document.getElementById("globalLockBanner");
-    globalLockBanner.classList.toggle("show", isGlobalLocked);
+    globalLockBanner.innerText = `⛔ 현재 ${cls}반은 곡 선택 및 수정이 마감되었습니다. (감상만 가능합니다)`;
+    globalLockBanner.classList.toggle("show", classClosed && studentEntered);
 
     const takenMap = {};
     let mySelection = null;
@@ -805,12 +926,14 @@
       banner.classList.add("show");
       const mySongNum = songNumMap[mySelection.songId] ? `[${songNumMap[mySelection.songId]}번] ` : "";
       statusText.innerHTML = `현재 선택: <strong>${mySongNum}[${mySelection.composer}] ${mySelection.title}</strong>`;
-      btnCancelSelect.style.display = isGlobalLocked ? "none" : "block";
+      btnCancelSelect.style.display = classClosed ? "none" : "block";
     } else {
       banner.classList.remove("show");
     }
 
     section.composers.forEach(comp => {
+      const visibleSongs = comp.songs.filter(song => !hiddenSet.has(String(song.id)));
+      if (visibleSongs.length === 0) return;
       const compBadge = document.createElement("div");
       compBadge.className = "composer-badge";
       compBadge.innerHTML = `<span>🎼 작곡가: <strong>${comp.name}</strong></span>`;
@@ -819,7 +942,7 @@
       const list = document.createElement("div");
       list.className = "song-list";
 
-      comp.songs.forEach(song => {
+      visibleSongs.forEach(song => {
         const row = document.createElement("div");
         row.className = "song-row";
 
@@ -831,7 +954,7 @@
 
         let actionHtml = "";
 
-        if (isGlobalLocked) {
+        if (classClosed) {
           if (isMine) {
             row.classList.add("my-pick");
             actionHtml = `
@@ -881,10 +1004,12 @@
     });
 
     updateLockSelectOptions();
+    if (isAdminModalOpen) updateManageSongSelect();
   }
 
   // ★ CORS 우회 통신 전송 함수
   async function sendToSheet(payload) {
+    if (adminPw) payload.pw = adminPw;
     const bodyStr = JSON.stringify(payload);
     await fetch(SCRIPT_URL, {
       method: "POST",
@@ -904,15 +1029,18 @@
       currentSubmissions = data.submissions || [];
       lockedSongs = data.lockedSongs || [];
       customSongs = data.customSongs || [];
-      isGlobalLocked = (data.isGlobalLocked === true);
+      closedClasses = (data.closedClasses || []).map(String);
+      linkOverrides = data.linkOverrides || [];
+      hiddenSongs = (data.hiddenSongs || []).map(String);
 
       renderTabBar();
       renderSongList();
-      updateGlobalLockButton();
       if (isAdminModalOpen) {
+        renderClassLockButtons();
         renderTeacherTable();
         renderLockedListTable();
         renderCustomSongsTable();
+        renderSongManageTable();
       }
     } catch (err) {
       console.error("동기화 에러:", err);
@@ -921,8 +1049,12 @@
 
   // 6. 학생 곡 선택
   async function pickSong(period, composer, title, songId) {
-    if (isGlobalLocked) {
-      alert("⛔ 현재 탐구곡 선택이 마감되어 선택할 수 없습니다.");
+    if (!studentEntered) {
+      alert("먼저 반과 번호를 골라 주세요.");
+      return;
+    }
+    if (isClassClosed(selClass.value)) {
+      alert(`⛔ 현재 ${selClass.value}반은 곡 선택이 마감되어 선택할 수 없습니다.`);
       return;
     }
 
@@ -959,8 +1091,9 @@
       const mine = currentSubmissions.find(i => String(i.classNum) === cls && String(i.studentNum) === num);
       const takenByOther = currentSubmissions.find(i => String(i.classNum) === cls && String(i.songId) === String(songId) && String(i.studentNum) !== num);
       if (mine && String(mine.songId) === String(songId)) {
-        alert(`🎉 [${composer} - ${title}] 곡 선택이 완료되었습니다!`);
-      } else if (isGlobalLocked) {
+        const doneNum = (getAllSongsIndexed().find(s => s.id === String(songId)) || {}).num;
+        showDoneModal(cls, num, `${doneNum ? `[${doneNum}번] ` : ""}${composer} - ${title}`);
+      } else if (isClassClosed(cls)) {
         alert("⛔ 방금 선택이 마감되어 저장되지 않았습니다.");
       } else if (takenByOther) {
         alert(`😥 같은 반 ${takenByOther.studentNum}번 친구가 조금 먼저 이 곡을 선택했어요.\n다른 곡을 골라 주세요.`);
@@ -976,8 +1109,8 @@
 
   // 7. 학생 선택 취소
   async function cancelMySelection() {
-    if (isGlobalLocked) {
-      alert("⛔ 현재 마감되어 선택을 취소하거나 변경할 수 없습니다.");
+    if (isClassClosed(selClass.value)) {
+      alert(`⛔ 현재 ${selClass.value}반은 마감되어 선택을 취소하거나 변경할 수 없습니다.`);
       return;
     }
 
@@ -1007,6 +1140,89 @@
     renderSongList();
   }
 
+  // =====================================================
+  // ★ 시작 화면: 반 → 번호 → 확인 순서로 고르기
+  // =====================================================
+  let studentEntered = false;
+  let entryClass = "";
+  let entryNumber = "";
+
+  function renderEntryGrids() {
+    const classGrid = document.getElementById("entryClassGrid");
+    classGrid.innerHTML = "";
+    for (let c = 1; c <= 10; c++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `btn-entry ${entryClass === String(c) ? "active" : ""}`;
+      btn.innerText = `${c}반`;
+      btn.onclick = () => chooseEntryClass(String(c));
+      classGrid.appendChild(btn);
+    }
+
+    const numGrid = document.getElementById("entryNumberGrid");
+    numGrid.innerHTML = "";
+    for (let n = 1; n <= 30; n++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `btn-entry ${entryNumber === String(n) ? "active" : ""}`;
+      btn.innerText = `${n}`;
+      btn.onclick = () => chooseEntryNumber(String(n));
+      numGrid.appendChild(btn);
+    }
+
+    document.getElementById("entryNumberArea").style.display = entryClass ? "block" : "none";
+    document.getElementById("entryConfirmArea").style.display = (entryClass && entryNumber) ? "block" : "none";
+    document.getElementById("entryConfirmId").innerText = `${entryClass}반 ${entryNumber}번`;
+  }
+
+  function chooseEntryClass(c) {
+    entryClass = c;
+    entryNumber = "";
+    renderEntryGrids();
+    document.getElementById("entryNumberArea").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function chooseEntryNumber(n) {
+    entryNumber = n;
+    renderEntryGrids();
+    document.getElementById("entryConfirmArea").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function enterSongSelect() {
+    if (!entryClass || !entryNumber) return;
+    selClass.value = entryClass;
+    selNumber.value = entryNumber;
+    studentEntered = true;
+    document.getElementById("idText").innerText = `${entryClass}반 ${entryNumber}번`;
+    document.getElementById("entryCard").style.display = "none";
+    document.getElementById("idCard").style.display = "block";
+    document.getElementById("songCard").style.display = "block";
+    renderSongList();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetEntry() {
+    studentEntered = false;
+    entryClass = "";
+    entryNumber = "";
+    document.getElementById("entryCard").style.display = "block";
+    document.getElementById("idCard").style.display = "none";
+    document.getElementById("songCard").style.display = "none";
+    document.getElementById("globalLockBanner").classList.remove("show");
+    renderEntryGrids();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showDoneModal(cls, num, songText) {
+    document.getElementById("doneId").innerText = `${cls}반 ${num}번`;
+    document.getElementById("doneSong").innerText = `🎵 ${songText}`;
+    document.getElementById("doneModal").classList.add("show");
+  }
+
+  function closeDoneModal() {
+    document.getElementById("doneModal").classList.remove("show");
+  }
+
   function showActionLoading(text) {
     document.getElementById("actionLoadingText").innerText = `⏳ ${text}`;
     document.getElementById("actionLoading").classList.add("show");
@@ -1021,9 +1237,35 @@
   // =====================================================
   let isAdminModalOpen = false;
 
-  function openAdminModal() {
-    const inputPw = prompt("교사 인증 비밀번호 4자리를 입력하세요:");
-    if (inputPw === "6464") {
+  async function openAdminModal() {
+    // [보안] 비밀번호는 이 파일에 없고, 구글 Apps Script에서만 확인합니다
+    if (!adminPw) {
+      const inputPw = prompt("교사 인증 비밀번호를 입력하세요:");
+      if (inputPw === null || inputPw === "") return;
+      showActionLoading("비밀번호 확인 중입니다...");
+      let ok = false;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: "data=" + encodeURIComponent(JSON.stringify({ action: "verifyAdmin", pw: inputPw }))
+        });
+        const result = await res.json();
+        ok = (result.ok === true);
+      } catch (err) {
+        hideActionLoading();
+        alert("서버와 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+        return;
+      }
+      hideActionLoading();
+      if (!ok) {
+        alert("❌ 비밀번호가 일치하지 않습니다.");
+        return;
+      }
+      adminPw = inputPw;
+    }
+
+    {
       isAdminModalOpen = true;
       document.getElementById("adminModal").classList.add("show");
       document.body.style.overflow = "hidden";
@@ -1034,13 +1276,13 @@
       }
       generateQrCode();
 
-      updateGlobalLockButton();
+      renderClassLockButtons();
       renderTeacherTable();
       renderLockedListTable();
       renderCustomSongsTable();
       updateLockSelectOptions();
-    } else if (inputPw !== null) {
-      alert("❌ 비밀번호가 일치하지 않습니다.");
+      updateManageSongSelect();
+      renderSongManageTable();
     }
   }
 
@@ -1056,20 +1298,27 @@
     }
   });
 
-  async function toggleGlobalLock() {
-    const nextState = !isGlobalLocked;
-    const msg = nextState 
-      ? "학생들의 선택 및 수정을 전면 마감하시겠습니까?\n(학생들은 감상만 가능해집니다)" 
-      : "마감을 해제하고 학생들이 다시 자유롭게 선택할 수 있게 하시겠습니까?";
-    if (!confirm(msg)) return;
+  // ⏰ 반별 마감
+  function renderClassLockButtons() {
+    const grid = document.getElementById("classLockGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    for (let c = 1; c <= 10; c++) {
+      const closed = isClassClosed(c);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `btn-class-lock ${closed ? "closed" : "open"}`;
+      btn.innerText = closed ? `🔒 ${c}반 마감` : `🔓 ${c}반 열림`;
+      btn.onclick = () => toggleClassClosed(String(c));
+      grid.appendChild(btn);
+    }
+  }
 
-    showActionLoading(nextState ? "전체 마감 잠금 설정 중..." : "마감 잠금 해제 중...");
+  async function saveClosedClasses(list, loadingText, doneText) {
+    showActionLoading(loadingText);
     try {
-      await sendToSheet({
-        action: "toggleGlobalLock",
-        isLocked: nextState
-      });
-      alert(nextState ? "🔒 전체 마감 처리가 완료되었습니다." : "🔓 마감이 해제되었습니다.");
+      await sendToSheet({ action: "setClosedClasses", closedClasses: list });
+      if (doneText) alert(doneText);
     } catch (err) {
       alert("처리 중 오류가 발생했습니다.");
     } finally {
@@ -1077,16 +1326,23 @@
     }
   }
 
-  function updateGlobalLockButton() {
-    const btn = document.getElementById("btnGlobalLockToggle");
-    if (!btn) return;
-    if (isGlobalLocked) {
-      btn.className = "btn-lock-toggle active";
-      btn.innerText = "🔒 현재: 마감 잠금됨 (클릭 시 마감 해제)";
-    } else {
-      btn.className = "btn-lock-toggle inactive";
-      btn.innerText = "🔓 현재: 선택 가능 (클릭 시 마감 잠금)";
-    }
+  function toggleClassClosed(cls) {
+    const closed = isClassClosed(cls);
+    const next = closed ? closedClasses.filter(c => c !== cls) : [...closedClasses, cls];
+    saveClosedClasses(next, closed ? `${cls}반 마감 해제 중...` : `${cls}반 마감 중...`);
+  }
+
+  function setAllClassesClosed(closeAll) {
+    const msg = closeAll
+      ? "1~10반 전체의 선택을 마감하시겠습니까?\n(학생들은 감상만 가능해집니다)"
+      : "1~10반 전체의 마감을 해제하시겠습니까?";
+    if (!confirm(msg)) return;
+    const all = Array.from({ length: 10 }, (_, i) => String(i + 1));
+    saveClosedClasses(
+      closeAll ? all : [],
+      closeAll ? "전체 반 마감 중..." : "전체 반 마감 해제 중...",
+      closeAll ? "🔒 전체 반 마감이 완료되었습니다." : "🔓 전체 반 마감이 해제되었습니다."
+    );
   }
 
   function renderTeacherTable() {
@@ -1134,12 +1390,12 @@
   async function adminEditStudent(cls, num) {
     const allIndexedSongs = getAllSongsIndexed();
 
-    const songChoices = allIndexedSongs.map(s => `${s.num}번. [${s.period}] ${s.composer} - ${s.title}`).join("\n");
+    const songChoices = allIndexedSongs.filter(s => !s.hidden).map(s => `${s.num}번. [${s.period}] ${s.composer} - ${s.title}`).join("\n");
     const input = prompt(`[${cls}반 ${num}번] 학생의 변경할 곡 번호(1 ~ ${allIndexedSongs.length})를 입력하세요:\n\n` + songChoices);
     if (!input) return;
 
     const chosenNum = parseInt(input.trim(), 10);
-    const chosenSong = allIndexedSongs.find(s => s.num === chosenNum);
+    const chosenSong = allIndexedSongs.find(s => s.num === chosenNum && !s.hidden);
 
     if (!chosenSong) {
       alert("❌ 잘못된 곡 번호입니다. 목록에 있는 번호를 입력해주세요.");
@@ -1221,7 +1477,7 @@
     lockSongSelect.innerHTML = "";
 
     const allIndexedSongs = getAllSongsIndexed();
-    allIndexedSongs.forEach(s => {
+    allIndexedSongs.filter(s => !s.hidden).forEach(s => {
       lockSongSelect.add(new Option(`[${s.num}번] ${s.fullText}`, s.id));
     });
 
@@ -1290,6 +1546,137 @@
     } finally {
       hideActionLoading();
     }
+  }
+
+  // 🎵 곡 관리: 유튜브 링크 수정 · 곡 삭제(숨김)
+  function updateManageSongSelect() {
+    const sel = document.getElementById("manageSongSelect");
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = "";
+    getAllSongsIndexed().filter(s => !s.hidden).forEach(s => {
+      sel.add(new Option(`[${s.num}번] ${s.fullText}`, s.id));
+    });
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+      sel.value = prev;           // 고르던 곡 유지 (입력 중인 주소는 건드리지 않음)
+    } else {
+      onManageSongChange();       // 처음이거나 곡이 사라졌으면 현재 링크 채우기
+    }
+  }
+
+  function onManageSongChange() {
+    const sel = document.getElementById("manageSongSelect");
+    const song = getAllSongsIndexed().find(s => s.id === sel.value);
+    document.getElementById("manageYtInput").value = song ? song.yt : "";
+  }
+
+  function testManageLink() {
+    const url = document.getElementById("manageYtInput").value.trim();
+    if (!url) { alert("유튜브 주소를 입력해주세요."); return; }
+    window.open(url, "_blank");
+  }
+
+  async function saveSongLink() {
+    const songId = document.getElementById("manageSongSelect").value;
+    const url = document.getElementById("manageYtInput").value.trim();
+    const song = getAllSongsIndexed().find(s => s.id === songId);
+    if (!song) return;
+    if (!/^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(url)) {
+      alert("유튜브 주소(https://youtu.be/... 또는 https://www.youtube.com/...)를 입력해주세요.");
+      return;
+    }
+    if (url === song.yt) { alert("지금 링크와 같은 주소입니다."); return; }
+    if (!confirm(`[${song.num}번] ${song.composer} - ${song.title}\n이 곡의 유튜브 링크를 새 주소로 바꾸시겠습니까?`)) return;
+
+    showActionLoading("유튜브 링크 저장 중...");
+    try {
+      await sendToSheet({ action: "setSongLink", songId: song.id, url: url });
+      alert("✅ 링크가 수정되었습니다.");
+    } catch (err) {
+      alert("링크 저장 중 오류가 발생했습니다.");
+    } finally {
+      hideActionLoading();
+    }
+  }
+
+  async function hideSelectedSong() {
+    const songId = document.getElementById("manageSongSelect").value;
+    const song = getAllSongsIndexed().find(s => s.id === songId);
+    if (!song) return;
+    const pickedCount = currentSubmissions.filter(i => String(i.songId) === song.id).length;
+    let msg = `[${song.num}번] ${song.composer} - ${song.title}\n이 곡을 학생 목록에서 삭제하시겠습니까?\n(아래 '변경된 곡 목록'에서 언제든 되살릴 수 있습니다)`;
+    if (pickedCount > 0) msg += `\n\n※ 이미 이 곡을 고른 학생이 ${pickedCount}명 있습니다. 그 학생들의 선택 기록은 그대로 남습니다.`;
+    if (!confirm(msg)) return;
+
+    showActionLoading("곡 삭제 중...");
+    try {
+      await sendToSheet({ action: "setSongHidden", songId: song.id, hidden: true });
+      document.getElementById("manageSongSelect").value = "";
+      alert("🗑 곡이 학생 목록에서 삭제되었습니다.");
+    } catch (err) {
+      alert("곡 삭제 중 오류가 발생했습니다.");
+    } finally {
+      hideActionLoading();
+    }
+  }
+
+  async function restoreSong(songId) {
+    showActionLoading("곡 되살리는 중...");
+    try {
+      await sendToSheet({ action: "setSongHidden", songId: String(songId), hidden: false });
+    } catch (err) {
+      alert("처리 중 오류가 발생했습니다.");
+    } finally {
+      hideActionLoading();
+    }
+  }
+
+  async function resetSongLink(songId) {
+    if (!confirm("이 곡의 유튜브 링크를 원래 주소로 되돌리시겠습니까?")) return;
+    showActionLoading("원래 링크로 되돌리는 중...");
+    try {
+      await sendToSheet({ action: "setSongLink", songId: String(songId), url: "" });
+    } catch (err) {
+      alert("처리 중 오류가 발생했습니다.");
+    } finally {
+      hideActionLoading();
+    }
+  }
+
+  function renderSongManageTable() {
+    const tbody = document.getElementById("songManageTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+
+    const linkChanged = new Set(linkOverrides.filter(o => o.url).map(o => String(o.songId)));
+    const hiddenSet = new Set(hiddenSongs.map(String));
+    const changed = getAllSongsIndexed().filter(s => linkChanged.has(s.id) || hiddenSet.has(s.id));
+
+    if (changed.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#94a3b8;">변경된 곡이 없습니다.</td></tr>`;
+      return;
+    }
+
+    const btnStyle = "padding:3px 8px; font-size:0.75rem; border-radius:4px; cursor:pointer; font-weight:700; margin-right:4px;";
+    changed.forEach(s => {
+      const status = [];
+      const actions = [];
+      if (hiddenSet.has(s.id)) {
+        status.push(`<span style="color:#64748b; font-weight:700;">🗑 삭제됨</span>`);
+        actions.push(`<button type="button" style="${btnStyle} background:#d1fae5; color:#065f46; border:1px solid #a7f3d0;" onclick="restoreSong('${s.id}')">되살리기</button>`);
+      }
+      if (linkChanged.has(s.id)) {
+        status.push(`<a href="${s.yt}" target="_blank" style="color:#4f46e5; font-weight:700; text-decoration:none;">🔗 링크 수정됨</a>`);
+        actions.push(`<button type="button" style="${btnStyle} background:#e0e7ff; color:#3730a3; border:1px solid #c7d2fe;" onclick="resetSongLink('${s.id}')">원래 링크로</button>`);
+      }
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>[${s.num}번] ${s.title} (${s.composer})</td>
+        <td>${status.join(" · ")}</td>
+        <td>${actions.join("")}</td>
+      `;
+      tbody.appendChild(tr);
+    });
   }
 
   async function addNewCustomSong() {
@@ -1430,6 +1817,7 @@
     if (!document.hidden) pollSubmissions();
   });
 
+  renderEntryGrids();
   renderTabBar();
   renderSongList();
   setTimeout(pollSubmissions, Math.floor(Math.random() * 1500));
