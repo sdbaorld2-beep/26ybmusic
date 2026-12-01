@@ -4,12 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>클래식 감상평 곡 선택</title>
-  <!-- 엑셀 다운로드 라이브러리 -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
-  <!-- QR 코드 생성 라이브러리 -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <!-- [속도 개선] 엑셀·QR 라이브러리는 교사가 필요할 때만 불러옵니다 (학생 화면은 가볍게) -->
+  <!-- [속도 개선] 글꼴은 화면에 쓰인 글자만 내려받는 가벼운 버전을 사용합니다 -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
   <style>
-    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
 
     :root {
       --primary: #5856d6;
@@ -170,7 +169,7 @@
   </div>
 
   <header>
-    <h1>🎼 클래식 음악 감상평 작성 곡 선택하기</h1>
+    <h1>🎼 클래식 감상평 곡 선택</h1>
     <p>시대 탭을 누른 후 <strong>[▶ 감상]</strong>으로 들어보고, 원하는 곡을 <strong>[선택]</strong>하세요.</p>
   </header>
 
@@ -659,6 +658,27 @@
   let activeTabIdx = 0;
   let qrcodeObj = null;
 
+  // [속도 개선] 필요할 때만 외부 라이브러리를 불러오는 도우미
+  const XLSX_URL = "https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js";
+  const QR_URL = "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js";
+  const loadedScripts = {};
+  function loadScript(src) {
+    if (!loadedScripts[src]) {
+      loadedScripts[src] = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => { delete loadedScripts[src]; reject(new Error("load fail: " + src)); };
+        document.head.appendChild(s);
+      });
+    }
+    return loadedScripts[src];
+  }
+
+  // [동시 접속 개선] 자동 새로고침 간격 (밀리초). 15000 = 15초
+  const POLL_INTERVAL_MS = 15000;
+  let isPolling = false;
+
   // 1. 초기 UI 세팅
   const selClass = document.getElementById("selClass");
   const filterClass = document.getElementById("filterClass");
@@ -935,7 +955,18 @@
 
     try {
       await sendToSheet(payload);
-      alert(`🎉 [${composer} - ${title}] 곡 선택이 완료되었습니다!`);
+      // [동시 접속 개선] 저장 후 실제로 내 곡으로 기록됐는지 확인합니다
+      const mine = currentSubmissions.find(i => String(i.classNum) === cls && String(i.studentNum) === num);
+      const takenByOther = currentSubmissions.find(i => String(i.classNum) === cls && String(i.songId) === String(songId) && String(i.studentNum) !== num);
+      if (mine && String(mine.songId) === String(songId)) {
+        alert(`🎉 [${composer} - ${title}] 곡 선택이 완료되었습니다!`);
+      } else if (isGlobalLocked) {
+        alert("⛔ 방금 선택이 마감되어 저장되지 않았습니다.");
+      } else if (takenByOther) {
+        alert(`😥 같은 반 ${takenByOther.studentNum}번 친구가 조금 먼저 이 곡을 선택했어요.\n다른 곡을 골라 주세요.`);
+      } else {
+        alert("⏳ 저장 확인이 늦어지고 있어요.\n잠시 후 화면 위쪽에 '현재 선택'이 보이는지 확인해 주세요.");
+      }
     } catch (err) {
       alert("전송 중 오류가 발생했습니다. 다시 시도해주세요.");
     } finally {
@@ -1158,10 +1189,16 @@
     }
   }
 
-  function generateQrCode() {
+  async function generateQrCode() {
     const url = document.getElementById("qrUrlInput").value.trim();
     if (!url) {
       alert("주소를 입력해주세요.");
+      return;
+    }
+    try {
+      await loadScript(QR_URL);
+    } catch (err) {
+      alert("QR 코드 도구를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
       return;
     }
     const qrContainer = document.getElementById("qrcode");
@@ -1328,11 +1365,20 @@
     }
   }
 
-  function exportToExcel() {
+  async function exportToExcel() {
     const validList = currentSubmissions.filter(i => i.title && i.title !== "");
     if (validList.length === 0) {
       alert("다운로드할 선택 데이터가 없습니다.");
       return;
+    }
+    try {
+      showActionLoading("엑셀 도구를 불러오는 중입니다...");
+      await loadScript(XLSX_URL);
+    } catch (err) {
+      alert("엑셀 도구를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      return;
+    } finally {
+      hideActionLoading();
     }
 
     const allIndexedSongs = getAllSongsIndexed();
@@ -1359,11 +1405,35 @@
     XLSX.writeFile(workbook, `클래식음악감상평_곡선정결과_${today}.xlsx`);
   }
 
-  window.onload = () => {
-    renderTabBar();
-    fetchSubmissionsSilent();
-    setInterval(fetchSubmissionsSilent, 6000);
-  };
+  // [속도 개선] 서버 응답을 기다리지 않고 곡 목록부터 바로 보여줍니다
+  // [동시 접속 개선] 15초(+학생마다 조금씩 다른 시간) 간격으로, 이전 요청이 끝난 뒤에만,
+  //                  화면을 보고 있을 때만 새로고침합니다
+  async function pollSubmissions() {
+    if (isPolling || document.hidden) return;
+    isPolling = true;
+    try {
+      await fetchSubmissionsSilent();
+    } finally {
+      isPolling = false;
+    }
+  }
+
+  function scheduleNextPoll() {
+    const jitter = Math.floor(Math.random() * 5000);
+    setTimeout(async () => {
+      await pollSubmissions();
+      scheduleNextPoll();
+    }, POLL_INTERVAL_MS + jitter);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) pollSubmissions();
+  });
+
+  renderTabBar();
+  renderSongList();
+  setTimeout(pollSubmissions, Math.floor(Math.random() * 1500));
+  scheduleNextPoll();
 </script>
 
 </body>
